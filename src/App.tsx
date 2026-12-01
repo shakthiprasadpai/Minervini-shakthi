@@ -1,33 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Navbar, AppNavTab } from './components/Navbar';
-import { HermesDashboard } from './components/HermesDashboard';
-import { ScreenerTable } from './components/ScreenerTable';
-import { VcpChart } from './components/VcpChart';
-import { TrendTemplateChecklist } from './components/TrendTemplateChecklist';
-import { TradePlanCard } from './components/TradePlanCard';
-import { AiMinerviniAnalyst } from './components/AiMinerviniAnalyst';
-import { CustomTickerScanner } from './components/CustomTickerScanner';
-import { EducationalGuide } from './components/EducationalGuide';
-import { GoogleSheetsIntegration } from './components/GoogleSheetsIntegration';
-import { MarketSentimentRibbon } from './components/MarketSentimentRibbon';
-import { PriceAlertSystem } from './components/PriceAlertSystem';
-import { MyPortfolio } from './components/MyPortfolio';
-import { EarningsCalendar } from './components/EarningsCalendar';
-import { MinerviniVideoMasterclass } from './components/MinerviniVideoMasterclass';
-import { TickerNewsGrounding } from './components/TickerNewsGrounding';
-import { ObsidianIntegration } from './components/ObsidianIntegration';
-import { PocketPivotScanner } from './components/PocketPivotScanner';
-import { VcpPatternScanner } from './components/VcpPatternScanner';
-import { TradeJournal } from './components/TradeJournal';
-import { BigMoneyTracker } from './components/BigMoneyTracker';
 import { GlobalNotificationToast } from './components/GlobalNotificationToast';
-import { HistoricalBacktestPanel } from './components/HistoricalBacktestPanel';
-import { BreakoutProbabilityEngine } from './components/BreakoutProbabilityEngine';
-import { SectorStrengthView } from './components/SectorStrengthView';
-import { PatternVisualsLibrary } from './components/PatternVisualsLibrary';
-import { ExportTradeData } from './components/ExportTradeData';
-import { StageScanner } from './components/StageScanner';
 import { QuickScanner } from './components/QuickScanner';
 import { requestBacktest } from './utils/backtestRequest';
 import type { StageView } from './utils/stageScan';
@@ -38,6 +12,38 @@ import { formatCurrency, formatVolume, getCurrencySymbol, calculateBreakoutProba
 import { TrendingUp, ShieldCheck, Target, Droplets, ArrowUpRight, Flame, BarChart3, Calculator, Sparkles, Gem } from 'lucide-react';
 import { LiveMarketStatus } from './components/LiveMarketStatus';
 import { TradingDashboard } from './components/TradingDashboard';
+
+// Tab-only views are code-split so the first load doesn't ship the whole app.
+const HermesDashboard = lazy(() => import('./components/HermesDashboard').then(m => ({ default: m.HermesDashboard })));
+const ScreenerTable = lazy(() => import('./components/ScreenerTable').then(m => ({ default: m.ScreenerTable })));
+const VcpChart = lazy(() => import('./components/VcpChart').then(m => ({ default: m.VcpChart })));
+const TrendTemplateChecklist = lazy(() => import('./components/TrendTemplateChecklist').then(m => ({ default: m.TrendTemplateChecklist })));
+const TradePlanCard = lazy(() => import('./components/TradePlanCard').then(m => ({ default: m.TradePlanCard })));
+const AiMinerviniAnalyst = lazy(() => import('./components/AiMinerviniAnalyst').then(m => ({ default: m.AiMinerviniAnalyst })));
+const CustomTickerScanner = lazy(() => import('./components/CustomTickerScanner').then(m => ({ default: m.CustomTickerScanner })));
+const EducationalGuide = lazy(() => import('./components/EducationalGuide').then(m => ({ default: m.EducationalGuide })));
+const GoogleSheetsIntegration = lazy(() => import('./components/GoogleSheetsIntegration').then(m => ({ default: m.GoogleSheetsIntegration })));
+const MarketSentimentRibbon = lazy(() => import('./components/MarketSentimentRibbon').then(m => ({ default: m.MarketSentimentRibbon })));
+const PriceAlertSystem = lazy(() => import('./components/PriceAlertSystem').then(m => ({ default: m.PriceAlertSystem })));
+const MyPortfolio = lazy(() => import('./components/MyPortfolio').then(m => ({ default: m.MyPortfolio })));
+const EarningsCalendar = lazy(() => import('./components/EarningsCalendar').then(m => ({ default: m.EarningsCalendar })));
+const MinerviniVideoMasterclass = lazy(() => import('./components/MinerviniVideoMasterclass').then(m => ({ default: m.MinerviniVideoMasterclass })));
+const TickerNewsGrounding = lazy(() => import('./components/TickerNewsGrounding').then(m => ({ default: m.TickerNewsGrounding })));
+const ObsidianIntegration = lazy(() => import('./components/ObsidianIntegration').then(m => ({ default: m.ObsidianIntegration })));
+const PocketPivotScanner = lazy(() => import('./components/PocketPivotScanner').then(m => ({ default: m.PocketPivotScanner })));
+const VcpPatternScanner = lazy(() => import('./components/VcpPatternScanner').then(m => ({ default: m.VcpPatternScanner })));
+const TradeJournal = lazy(() => import('./components/TradeJournal').then(m => ({ default: m.TradeJournal })));
+const BigMoneyTracker = lazy(() => import('./components/BigMoneyTracker').then(m => ({ default: m.BigMoneyTracker })));
+const HistoricalBacktestPanel = lazy(() => import('./components/HistoricalBacktestPanel').then(m => ({ default: m.HistoricalBacktestPanel })));
+const BreakoutProbabilityEngine = lazy(() => import('./components/BreakoutProbabilityEngine').then(m => ({ default: m.BreakoutProbabilityEngine })));
+const SectorStrengthView = lazy(() => import('./components/SectorStrengthView').then(m => ({ default: m.SectorStrengthView })));
+const PatternVisualsLibrary = lazy(() => import('./components/PatternVisualsLibrary').then(m => ({ default: m.PatternVisualsLibrary })));
+const ExportTradeData = lazy(() => import('./components/ExportTradeData').then(m => ({ default: m.ExportTradeData })));
+const StageScanner = lazy(() => import('./components/StageScanner').then(m => ({ default: m.StageScanner })));
+
+const TabFallback = () => (
+  <div className="py-24 text-center text-xs uppercase tracking-widest text-slate-500">Loading…</div>
+);
 
 const EMPTY_STOCK: MinerviniTradeSetup = {
   ticker: '—', name: 'No market data loaded', exchange: 'NSE', sector: '—', industry: '—',
@@ -336,6 +342,7 @@ export default function App() {
         </section>
 
         {/* TAB ANIMATED CONTAINER */}
+        <Suspense fallback={<TabFallback />}>
         <AnimatePresence mode="wait">
           {activeTab === 'dashboard' && (
             <motion.div
@@ -824,6 +831,7 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
+        </Suspense>
 
       </main>
 

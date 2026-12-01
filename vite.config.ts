@@ -11,6 +11,19 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (/node_modules\/(recharts|d3-|victory-vendor)/.test(id)) return 'vendor-charts';
+            if (/node_modules\/(firebase|@firebase)/.test(id)) return 'vendor-firebase';
+            if (/node_modules\/(motion|framer-motion)/.test(id)) return 'vendor-motion';
+            return undefined;
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
