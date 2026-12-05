@@ -1,0 +1,53 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.txt
+!requirements*.txt
+!fno_stocks.txt
+token*
+*.pem
+*.key
+
+# Backups and clutter
+*.bak
+*.bak*
+*.exa
+*.example.bak*
+
+# Python / runtime
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime data and logs
+alerts_log.jsonl
+alerts_state.json
+automation_state.json
+automation_server.log
+*.log
+
+# Market data, margin/SPAN files and temp files (large, re-downloadable)
+bhavcopy/
+bsefo/
+nseco/
+spanfiles/
+marginfiles/
+archive/
+import_tmp/
+Intraday/
+*.tmp
+*.csv
+*.CSV
+
+# Runtime state and personal trading data
+*_log.json
+*_seen.json
+*_state.json
+*_autoarm.json
+picks.json
+scan_results.json
+intraday_rules.json
+watchlist.json
+vcp_watchlist.json

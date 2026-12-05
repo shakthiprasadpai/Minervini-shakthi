@@ -1,0 +1,153 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Dashboard</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mute:#6b7280;--line:#e3e6ea;--good:#0a8f6a;--bad:#d13b4f;--warn:#e08a00;--blue:#3b6fd1}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0d11;--card:#14161c;--ink:#eceef2;--mute:#9099a8;--line:#272b35}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,Segoe UI,Arial,sans-serif;padding:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.pill b{font-weight:600}.grid{display:grid;gap:10px;grid-template-columns:repeat(12,1fr)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}.c h3{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.c h3 a{font-weight:400;font-size:12px;color:var(--blue);text-decoration:none}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}
+@media(max-width:1100px){.s3,.s4,.s6{grid-column:span 12}}
+table{border-collapse:collapse;width:100%}th,td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mute);font-weight:500;font-size:12px}.n{text-align:right}
+tr.sel td{background:rgba(59,111,209,.12)}tr.k{cursor:pointer}tr.k:hover td{background:rgba(127,127,127,.1)}
+.up{color:var(--good)}.dn{color:var(--bad)}.m{color:var(--mute);font-size:12px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:2px 9px}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.buy{background:var(--good);color:#fff;border-color:var(--good)}.sell{background:var(--bad);color:#fff;border-color:var(--bad)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}canvas{width:100%;height:300px;display:block}
+.sc{max-height:240px;overflow:auto}.tabs button.on{font-weight:700;border-color:var(--blue)}
+.s12{grid-column:span 12}
+.grid>.c:nth-child(1){order:0}.grid>.c:nth-child(2){order:2}.grid>.c:nth-child(3){order:1}.grid>.c:nth-child(4){order:7}.grid>.c:nth-child(5){order:8}.grid>.c:nth-child(6){order:9}.grid>.c:nth-child(7){order:3}.grid>.c:nth-child(8){order:4}.grid>.c:nth-child(9){order:5}.grid>.c:nth-child(10){order:6}
+.qa{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.qa .sym{font-size:18px;font-weight:700}.qa .px{font-size:16px}.qa button{padding:7px 22px;font-size:14px;font-weight:600}.auto{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style></head><body>
+<div class="bar" id="bar"></div>
+<div class="grid">
+ <div class="c s12 qa"><span class="m">Quick trade</span><input id="qs" list="qsl" style="width:120px;text-transform:uppercase" aria-label="Symbol"><datalist id="qsl"></datalist><span class="sym" id="qsy">-</span><span class="px" id="qpx"></span>
+  <button class="buy" id="qb">Buy</button><button class="sell" id="qsl2">Sell</button><button class="auto" id="qa" title="Arm a rule: buy at the intraday Buy at, stop, sell at T1">Auto</button><span class="m" id="qm"></span></div>
+ <div class="c s3"><h3>Watchlist <a href="/#/charts" target="_top">Charts page</a></h3><div class="sc" id="wl"></div>
+  <div class="row"><input id="wa" placeholder="Symbol" style="width:100px"><select id="wx"><option value="N">NSE</option><option value="B">BSE</option></select><button id="wb">Add</button></div></div>
+ <div class="c s6"><h3><span id="ct">Chart</span><span class="tabs"><button data-t="1m">1m</button> <button data-t="5m" class="on">5m</button> <button data-t="15m">15m</button></span></h3>
+  <div class="m" id="cm"></div><canvas id="cv" width="900" height="300"></canvas>
+  <div class="row"><button class="buy" id="cb">B Buy</button><button class="sell" id="cs">S Sell</button><span class="m" id="co"></span></div></div>
+ <div class="c s3"><h3>F&amp;O passers <a href="/#/screener" target="_top">Screener</a></h3><div class="sc" id="fo"></div></div>
+ <div class="c s6"><h3><span id="ot">Options ladder</span></h3>
+  <div class="row"><select id="ox"><option value="N">NSE</option><option value="B">BSE</option></select><select id="oc"><option>CE</option><option>PE</option></select>
+  <select id="oe"><option value="">Nearest expiry</option></select><label>Lots <input id="ol" type="number" min="1" value="1" style="width:52px"></label></div>
+  <div id="ob" class="sc"></div><div class="m" id="om" style="margin-top:4px"></div></div>
+ <div class="c s3"><h3>Picks <a href="/#/screener" target="_top">Screener</a></h3><div id="pk"></div></div>
+ <div class="c s3"><h3>Intraday <a href="/#/intraday" target="_top">Intraday page</a></h3><div class="sc" id="in"></div></div>
+ <div class="c s4"><h3>Orders &amp; positions <a href="/#/orders" target="_top">Orders</a></h3><div class="sc" id="or"></div></div>
+ <div class="c s4"><h3>Automation <a href="/#/automation" target="_top">Automation</a></h3><div id="au"></div></div>
+ <div class="c s4"><h3>More</h3><div class="row" id="mo"></div></div>
+ <div class="c s12" style="order:10"><h3><span>Swing signals <span class="m" id="swm"></span></span><span><button id="swbt" title="Daily-candle stand-in for the intraday rules (research only)">Intraday back test</button> <a href="/#/swing" target="_top">Swing page</a></span></h3>
+  <div class="row" id="swa"></div><div class="sc" id="sw"></div><div class="m" id="swn"></div><div id="swbx" class="sc"></div></div>
+</div>
+<script>
+(function(){
+var cur={symbol:'DLF',exch:'N',tf:'5m'},od=null;
+function $(i){return document.getElementById(i)}
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function f(n){return n==null||n===''?'-':Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function api(u,b){var o={credentials:'same-origin'};if(b){o.method='POST';o.headers={'Content-Type':'application/json','X-Requested-With':'fetch'};o.body=JSON.stringify(b)}
+ return fetch(u,o).then(function(r){return r.json().then(function(d){if(!r.ok||d.error)throw new Error(d.error||('HTTP '+r.status));return d})})}
+function err(box,e){box.textContent='';box.appendChild(h('div','m',e.message||String(e)))}
+function table(heads,rows,onrow){var t=h('table'),r=h('tr');heads.forEach(function(x){var num=x.charAt(0)==='#';r.appendChild(h('th',num?'n':'',num?x.slice(1):x))});t.appendChild(r);
+ rows.forEach(function(row){var tr=h('tr',onrow?'k':'');if(row.s)tr.dataset.s=row.s;row.cells.forEach(function(c,i){var num=heads[i].charAt(0)==='#',obj=(c&&typeof c==='object')?c:{t:c};tr.appendChild(h('td',(num?'n ':'')+(obj.cls||''),obj.t==null?'':obj.t))});if(onrow)tr.onclick=function(){onrow(row)};t.appendChild(tr)});return t}
+function select(sym,exch){cur.symbol=sym;cur.exch=exch||'N';if($('qsy')){$('qsy').textContent=sym;$('qs').value=sym}$('ox').value=cur.exch;drawChart();loadOptions('');highlight()}
+function highlight(){document.querySelectorAll('tr.k').forEach(function(tr){tr.classList.toggle('sel',tr.dataset.s===cur.symbol)})}
+function bar(){var b=$('bar');
+ Promise.all([api('/api/health'),api('/api/autotrade/status').catch(function(){return null}),api('/api/options/log').catch(function(){return null}),api('/api/portfolio').catch(function(){return null})]).then(function(a){b.textContent='';
+  function pill(k,v,c){var p=h('span','pill');p.appendChild(h('span','m',k+' '));p.appendChild(h('b',c||'',v));b.appendChild(p)}
+  pill('Mode',a[0].mode,a[0].mode==='LIVE'?'dn':'');
+  if(a[1]){pill('Auto-trade',a[1].mode);pill('Loss today',f(a[1].loss_today)+' / max '+a[1].max_daily_loss_pct+'%')}
+  if(a[2])pill('Options auto',a[2].mode);
+  if(a[3]){var m=(a[3].funds||[])[0]||{};for(var k in m){if(/^(net)?available ?margin$/i.test(k)){pill('Margin','Rs '+f(m[k]));break}}}
+  pill('Time',new Date().toLocaleTimeString('en-IN'))}).catch(function(e){err(b,e)})}
+function watch(){api('/api/watchlist').then(function(d){var rows=d.items.map(function(i){return {s:i.symbol,x:i.exch,cells:[i.symbol+(i.exch==='B'?' BSE':''),f(i.ltp),{t:i.chg==null?'-':i.chg+'%',cls:(i.chg||0)>=0?'up':'dn'},'x']}});
+ var t=table(['Stock','#Price','#Chg',''],rows,function(r){select(r.s,r.x)});
+ t.querySelectorAll('tr').forEach(function(tr,i){if(!i)return;var last=tr.lastChild;last.title='Remove';last.onclick=function(ev){ev.stopPropagation();api('/api/watchlist',{symbol:rows[i-1].s,exch:rows[i-1].x,remove:true}).then(watch)}});
+ $('wl').textContent='';$('wl').appendChild(t);highlight()}).catch(function(e){err($('wl'),e)})}
+$('wb').onclick=function(){api('/api/watchlist',{symbol:$('wa').value,exch:$('wx').value}).then(function(){$('wa').value='';watch()}).catch(function(e){alert(e.message)})};
+function fno(){api('/api/fnoscan').then(function(d){var rows=d.fno_pass.slice(0,25).map(function(r){return {s:r.symbol,cells:[r.symbol,r.rs,f(r.close)]}});
+ $('fo').textContent='';$('fo').appendChild(table(['Symbol','#RS','#Close'],rows,function(r){select(r.s,'N')}));highlight()}).catch(function(e){err($('fo'),e)})}
+function picks(){api('/api/picks').then(function(d){var P=d.picks||[],c={};P.forEach(function(p){c[p.status]=(c[p.status]||0)+1});var b=$('pk');b.textContent='';
+ var r=h('div','row');Object.keys(c).forEach(function(k){var p=h('span','pill');p.appendChild(h('span','m',k+' '));p.appendChild(h('b','',c[k]));r.appendChild(p)});b.appendChild(r);
+ var trig=P.filter(function(p){return p.status==='Triggered'}).slice(0,6).map(function(p){return {s:p.symbol,cells:[p.symbol,f(p.entry),f(p.stop)]}});
+ if(trig.length)b.appendChild(table(['Triggered','#Entry','#Stop'],trig,function(r){select(r.s,'N')}));
+ b.appendChild(h('div','m','As of '+d.asof+' close. '+P.length+' picks.'))}).catch(function(e){err($('pk'),e)})}
+function intra(){api('/api/watchlist').then(function(w){var s=w.items.filter(function(i){return i.exch==='N'}).map(function(i){return i.symbol}).join(',');return api('/api/intraday?symbols='+encodeURIComponent(s))}).then(function(d){
+ var rows=d.rows.map(function(r){var p5=(r.pat5||[])[0];return {s:r.symbol,cells:[r.symbol,{t:r.signal,cls:r.signal==='Long'?'up':r.signal==='Avoid'?'dn':''},{t:r.short_signal||'-',cls:r.short_signal==='Short'?'dn':''},{t:p5?p5.name+' ('+p5.state+')':'-',cls:p5?(p5.bias==='bearish'?'dn':'up'):''},f(r.vwap),f(r.ema10)]}});
+ $('in').textContent='';$('in').appendChild(table(['Stock','Long','Short','5m pattern','#VWAP','#EMA10'],rows,function(r){select(r.s,'N')}));highlight()}).catch(function(e){err($('in'),e)})}
+function ords(){Promise.all([api('/api/orders').catch(function(){return {orders:[]}}),api('/api/portfolio').catch(function(){return {}})]).then(function(a){var b=$('or');b.textContent='';
+ function low(o){var r={};for(var k in o)r[String(k).toLowerCase()]=o[k];return r}
+ var os=(a[0].orders||[]).map(low),ps=((a[1].positions)||[]).map(low).filter(function(p){return +p.netqty});
+ b.appendChild(h('div','m','Orders today: '+os.length+' | Open positions: '+ps.length));
+ if(os.length)b.appendChild(table(['Scrip','Side','#Qty','Status'],os.slice(0,8).map(function(o){return {cells:[o.scripname||o.symbol||'',o.buysell||o.ordertype||'',o.quantity||o.qty||'',o.orderstatus||o.status||'']}})));
+ if(ps.length)b.appendChild(table(['Position','#Net','#MTM'],ps.slice(0,8).map(function(p){return {cells:[p.scripname||'',p.netqty,f(p.mtom||p.bookedpl)]}})))}).catch(function(e){err($('or'),e)})}
+function auto(){Promise.all([api('/api/autotrade/status').catch(function(){return null}),api('/api/options/log').catch(function(){return null})]).then(function(a){var b=$('au');b.textContent='';
+ if(a[0]){b.appendChild(h('div','','Equity auto-trade: '+a[0].mode+' - '+a[0].enabled_picks.length+' picks enabled, max '+a[0].max_trades+' trades/day'));(a[0].log||[]).slice(-3).forEach(function(l){b.appendChild(h('div','m',l.t+' '+l.msg))})}
+ if(a[1]){b.appendChild(h('div','','Options auto: '+a[1].mode+' ('+a[1].money+', '+(a[1].exch==='B'?'BSE':'NSE')+')'));a[1].log.slice(0,3).forEach(function(l){b.appendChild(h('div','m',(l.time||'').slice(11,19)+' '+(l.contract||l.symbol||'')+' '+(l.message||l.result||'')))})}}).catch(function(e){err($('au'),e)})}
+[['Screener','screener'],['Trade Desk','desk'],['Portfolio','portfolio'],['Charts','charts'],['Archive','archive'],['Automation','automation']].forEach(function(x){var a=h('a','',x[0]);a.href='/#/'+x[1];a.target='_top';a.style.cssText='border:1px solid var(--line);border-radius:5px;padding:2px 9px;color:var(--blue);text-decoration:none';$('mo').appendChild(a)});
+function drawChart(){$('ct').textContent=cur.symbol+' '+(cur.exch==='B'?'BSE':'NSE')+' - '+cur.tf;
+ document.querySelectorAll('.tabs button').forEach(function(b){b.className=b.dataset.t===cur.tf?'on':''});
+ api('/api/chart_tf?symbol='+encodeURIComponent(cur.symbol)+'&exch='+cur.exch+'&tf='+cur.tf).then(function(d){var cv=$('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height,P=48,B=d.bars;g.clearRect(0,0,W,H);
+  var hi=Math.max.apply(0,B.map(function(b){return b.h})),lo=Math.min.apply(0,B.map(function(b){return b.l})),vm=Math.max.apply(0,B.map(function(b){return b.v}))||1;
+  function y(v){return 8+(hi-v)/(hi-lo||1)*(H-70)}function x(i){return P+(i+.5)*(W-P-8)/B.length}var bw=Math.max(2,(W-P-8)/B.length*.7);
+  g.font='11px sans-serif';g.fillStyle='#888';g.strokeStyle='rgba(128,128,128,.25)';for(var k=0;k<=4;k++){var v=lo+(hi-lo)*k/4;g.beginPath();g.moveTo(P,y(v));g.lineTo(W-8,y(v));g.stroke();g.fillText(v.toFixed(2),2,y(v)+4)}
+  B.forEach(function(b,i){var up=b.c>=b.o;g.strokeStyle=g.fillStyle=up?'#0a8f6a':'#d13b4f';g.beginPath();g.moveTo(x(i),y(b.h));g.lineTo(x(i),y(b.l));g.stroke();g.fillRect(x(i)-bw/2,Math.min(y(b.o),y(b.c)),bw,Math.max(1,Math.abs(y(b.o)-y(b.c))));g.globalAlpha=.3;g.fillRect(x(i)-bw/2,H-4-b.v/vm*46,bw,b.v/vm*46);g.globalAlpha=1});
+  function line(key,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();var s=false;B.forEach(function(b,i){if(b[key]==null)return;if(s)g.lineTo(x(i),y(b[key]));else{g.moveTo(x(i),y(b[key]));s=true}});g.stroke();g.lineWidth=1}
+  line('vwap','#e08a00');line('ema10','#3b6fd1');line('ema20','#8b5cf6');(d.patterns||[]).forEach(function(q){var cc=q.bias==='bearish'?'#d13b4f':'#0ea5b7';g.strokeStyle=g.fillStyle=cc;g.lineWidth=1.5;q.lines.forEach(function(s){if(s[1]<lo||s[1]>hi||s[3]<lo||s[3]>hi)return;g.beginPath();g.moveTo(x(s[0]),y(s[1]));g.lineTo(x(s[2]),y(s[3]));g.stroke();g.fillText(s[4],x(s[0])+2,y(s[1])-5)});[[q.trigger,'Trigger'],[q.stop,'Stop'],[q.target,'Target']].forEach(function(t){var v=t[0];if(v==null||v<lo||v>hi)return;g.setLineDash([4,4]);g.globalAlpha=.6;g.beginPath();g.moveTo(P,y(v));g.lineTo(W-8,y(v));g.stroke();g.setLineDash([]);g.globalAlpha=1;g.fillText(q.name+' '+t[1]+' '+v,W-200,y(v)-3)});g.lineWidth=1});var lg=[['VWAP','#e08a00',0],['EMA10 (10-period)','#3b6fd1',0],['EMA20 (20-period)','#8b5cf6',0],['Green candle: close above open','#0a8f6a',1],['Red candle: close below open','#d13b4f',1],['Volume bars','#888',2]].concat((d.patterns||[]).length?[['Pattern: '+d.patterns.map(function(q){return q.name+' ('+q.state+')'}).join(', '),'#0ea5b7',0]]:[]),lx=P+6;g.font='11px sans-serif';
+  lg.forEach(function(it){g.fillStyle=g.strokeStyle=it[1];if(it[2]===0){g.lineWidth=2;g.beginPath();g.moveTo(lx,9);g.lineTo(lx+14,9);g.stroke();g.lineWidth=1}else if(it[2]===1){g.fillRect(lx+3,4,7,10)}else{g.globalAlpha=.4;g.fillRect(lx,6,14,6);g.globalAlpha=1}
+   g.fillStyle='#888';g.fillText(it[0],lx+18,12);lx+=g.measureText(it[0]).width+30});
+  var l=B[B.length-1];$('cm').textContent='Last '+l.t.slice(0,16)+'  O '+f(l.o)+' H '+f(l.h)+' L '+f(l.l)+' C '+f(l.c)+'  VWAP '+f(l.vwap)+'  EMA10 '+f(l.ema10)+'  EMA20 '+f(l.ema20)+(d.can_trade?'':'  (BSE: view only)');$('cb').disabled=$('cs').disabled=!d.can_trade}).catch(function(e){$('cm').textContent=e.message})}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){cur.tf=b.dataset.t;drawChart()}});
+$('cb').onclick=function(){if(!confirm('Buy '+cur.symbol+' now? Intraday limit just above the price, sized from your risk rule, stop under the recent low.'))return;
+ api('/api/chart/buy',{symbol:cur.symbol,exch:cur.exch,tf:cur.tf}).then(function(r){$('co').textContent=r.message+' (qty '+r.qty+', limit '+r.limit+', stop '+r.stop+')'}).catch(function(e){$('co').textContent=e.message})};
+$('cs').onclick=function(){if(!confirm('Sell what you hold in '+cur.symbol+' at market?'))return;api('/api/quick/sell',{symbol:cur.symbol}).then(function(r){$('co').textContent=r.message}).catch(function(e){$('co').textContent=e.message})};
+function loadOptions(exp){var u='/api/options/atm?symbol='+encodeURIComponent(cur.symbol)+'&exch='+$('ox').value+'&cp='+$('oc').value+(exp?'&expiry='+encodeURIComponent(exp):'');
+ api(u).then(function(d){od=d;var sel=$('oe'),keep=exp||d.expiry;sel.textContent='';var o0=h('option','','Nearest expiry');o0.value='';sel.appendChild(o0);(d.expiries||[]).forEach(function(e){var o=h('option','',e);o.value=e;sel.appendChild(o)});sel.value=keep;
+  $('ot').textContent='Options '+d.symbol+' '+(d.exch==='B'?'BSE':'NSE')+' '+d.cp+' - spot '+f(d.spot)+' - '+d.expiry;var b=$('ob');b.textContent='';if(d.premium_note)b.appendChild(h('div','m',d.premium_note));
+  var t=h('table'),r=h('tr');['Level','Strike','Premium','Lot','Cost/lot',''].forEach(function(x,i){r.appendChild(h('th',i>=1&&i<=4?'n':'',x))});t.appendChild(r);
+  d.levels.forEach(function(l){var tr=h('tr',l.label==='ATM'?'sel':'');[l.label,f(l.strike),f(l.premium),f(l.lot),f(l.cost_per_lot)].forEach(function(x,i){tr.appendChild(h('td',i?'n':'',x))});
+   var td=h('td'),bb=h('button','buy','Buy'),ss=h('button','sell','Sell');bb.style.marginRight='4px';if(l.premium==null){bb.disabled=true;bb.title='No live premium'}bb.onclick=function(){act('buy',l)};ss.onclick=function(){act('sell',l)};td.appendChild(bb);td.appendChild(ss);tr.appendChild(td);t.appendChild(tr)});b.appendChild(t);$('om').textContent=''}).catch(function(e){$('ob').textContent='';$('om').textContent=e.message})}
+function act(kind,l){var lots=Math.max(1,+$('ol').value||1);if(!confirm((kind==='buy'?'BUY ':'SELL ')+lots+' lot(s) '+cur.symbol+' '+l.strike+' '+od.cp+' ('+l.label+') at about Rs'+f(l.premium)+(kind==='buy'?'. 0.5% stop-loss and 2% take profit go on after the fill.':'. Sells only what you hold.')))return;
+ $('om').textContent=(kind==='buy'?'Buying':'Selling')+'...';api('/api/options/'+(kind==='buy'?'order':'sell'),{symbol:cur.symbol,exch:$('ox').value,cp:od.cp,expiry:od.expiry,level:l.label,lots:lots}).then(function(r){$('om').textContent=r.message}).catch(function(e){$('om').textContent=e.message})}
+$('ox').onchange=$('oc').onchange=function(){loadOptions('')};$('oe').onchange=function(){loadOptions($('oe').value)};
+
+function qsel(){$('qsy').textContent=cur.symbol;$('qs').value=cur.symbol}
+$('qs').onchange=function(){var v=$('qs').value.trim().toUpperCase();if(v)select(v,'N');qsel()};
+function qfill(){api('/api/watchlist').then(function(w){var dl=$('qsl');dl.textContent='';w.items.forEach(function(i){var o=document.createElement('option');o.value=i.symbol;dl.appendChild(o)})}).catch(function(){})}
+$('qb').onclick=function(){if(!confirm('Buy '+cur.symbol+' now? Limit just above the price, sized from your risk rule.'))return;$('qm').textContent='Buying...';
+ api('/api/quick/buy',{symbol:cur.symbol}).then(function(r){$('qm').textContent=r.message+(r.qty?' ('+r.qty+' sh, limit '+r.limit+')':'')}).catch(function(e){$('qm').textContent=e.message})};
+$('qsl2').onclick=function(){if(!confirm('Sell what you hold in '+cur.symbol+' at market?'))return;$('qm').textContent='Selling...';
+ api('/api/quick/sell',{symbol:cur.symbol}).then(function(r){$('qm').textContent=r.message}).catch(function(e){$('qm').textContent=e.message})};
+$('qa').onclick=function(){$('qm').textContent='Reading levels...';
+ api('/api/intraday?symbols='+encodeURIComponent(cur.symbol)).then(function(d){var r=(d.rows||[])[0];if(!r||!r.entry||!r.stop||!r.t1)throw new Error('No intraday levels for '+cur.symbol);
+  if(!confirm('Arm Auto for '+cur.symbol+'?\nBuy at '+r.entry+', stop '+r.stop+', sell at '+r.t1+' (Intraday, 09:20-15:10 IST, this page or the dashboard must stay running).'))throw new Error('Cancelled');
+  return api('/api/intraday/rules',{symbol:cur.symbol,buy_at:r.entry,stop:r.stop,sell_at:r.t1,mode:'Intraday'})}).then(function(x){$('qm').textContent='Armed: buy '+x.rule.buy_at+', stop '+x.rule.stop+', sell '+x.rule.sell_at}).catch(function(e){$('qm').textContent=e.message})};
+
+var swSkip=[];
+function sact(kind,b){var sym=b.dataset.s,m=$('swn');b.disabled=true;m.textContent='Arming '+sym+'...';
+ api('/api/intraday/rules',{symbol:sym,buy_at:b.dataset.b,stop:b.dataset.st,sell_at:b.dataset.t,mode:'Swing',kind:kind}).then(function(d){var r=d.rule;m.textContent=sym+': '+(r.kind==='sell'?'armed to sell what you hold at '+f(r.sell_at):r.kind==='buy'?'armed to buy at '+f(r.buy_at)+', stop '+f(r.stop):'armed buy '+f(r.buy_at)+', stop '+f(r.stop)+', sell '+f(r.sell_at))}).catch(function(e){m.textContent=sym+': '+e.message}).then(function(){b.disabled=false})}
+function swing(){Promise.all([api('/api/swing'),api('/api/swing/autoarm').catch(function(){return {}})]).then(function(a){var d=a[0];swSkip=a[1].skip||[];
+ var rows=(d.rows||[]).filter(function(r){return r.signal==='Long'||r.signal==='Watch'}).slice(0,12),b=$('sw');b.textContent='';
+ $('swm').textContent='breadth '+(d.breadth==null?'-':d.breadth+'%')+' | quality gate '+d.gate;
+ var ar=$('swa');ar.textContent='';ar.appendChild(h('span','m','Swing auto-arm today: '+(a[1].enabled?'ON':'off')+(swSkip.length?' (skipped: '+swSkip.join(', ')+')':'')));
+ if(!rows.length){b.appendChild(h('div','m','No Long or Watch swing signals right now.'));return}
+ var t=h('table'),hr=h('tr');['Stock','Signal','Quality','#RS','#Close pos','#Entry','#ATR stop','#ATR T1','#Risk %',''].forEach(function(x){var n=x.charAt(0)==='#';hr.appendChild(h('th',n?'n':'',n?x.slice(1):x))});t.appendChild(hr);
+ rows.forEach(function(r){var tr=h('tr','k');tr.dataset.s=r.symbol;tr.onclick=function(){select(r.symbol,'N')};
+  tr.appendChild(h('td','',r.symbol));tr.appendChild(h('td',r.signal==='Long'?'up':'',r.signal));
+  var q=h('td',r.quality_ok?'up':'dn',r.quality_ok?'Pass':'Fail');q.title=(r.quality_fail||[]).join('; ');tr.appendChild(q);
+  [r.rs_all==null?r.rs:r.rs_all,r.close_pos==null?null:Math.round(r.close_pos*100)+'%',f(r.entry),f(r.atr_stop),f(r.atr_t1),r.atr_risk_pct].forEach(function(v){tr.appendChild(h('td','n',v==null?'-':v))});
+  var td=h('td');if(r.entry&&r.atr_stop&&r.atr_t1){[['buy','Auto buy'],['sell','Auto sell']].forEach(function(k){var bt=h('button','',k[1]);bt.dataset.s=r.symbol;bt.dataset.b=r.entry;bt.dataset.st=r.atr_stop;bt.dataset.t=r.atr_t1;bt.style.marginRight='4px';
+   bt.onclick=function(ev){ev.stopPropagation();if(!confirm(k[1]+' '+r.symbol+'?\nBuy at '+r.entry+', ATR stop '+r.atr_stop+', T1 '+r.atr_t1+'. '+(k[0]==='buy'?'Buys when the price reaches Buy at, with the stop and a trailing stop.':'Sells what you hold when the price reaches T1 or the stop.')))return;sact(k[0],bt)};td.appendChild(bt)})}
+  var sk=h('button','',swSkip.indexOf(r.symbol)>=0?'Auto off':'Auto on');sk.style.color=swSkip.indexOf(r.symbol)>=0?'var(--bad)':'var(--good)';sk.title='Per-stock switch for swing auto-arm today';
+  sk.onclick=function(ev){ev.stopPropagation();var off=swSkip.indexOf(r.symbol)<0;api('/api/swing/autoarm/skip',{symbol:r.symbol,skip:off}).then(function(x){swSkip=x.skip||[];swing()}).catch(function(e){$('swn').textContent=e.message})};td.appendChild(sk);tr.appendChild(td);t.appendChild(tr)});
+ b.appendChild(t)}).catch(function(e){err($('sw'),e)})}
+$('swbt').onclick=function(){var bx=$('swbx');bx.textContent='Replaying the intraday rules on daily candles (can take a minute)...';
+ api('/api/backtest?mode=intraday').then(function(r){bx.textContent='';bx.appendChild(table(['Entry','#Stop %','#Target R','Tie','#Trades','#Win %','#Avg %','#PF'],r.rows.map(function(x){return {cells:[x.entry,x.stop_pct,x.target_r,x.tie,x.trades,x.win_pct,{t:x.avg_pct,cls:x.avg_pct>=0?'up':'dn'},x.profit_factor==null?'-':x.profit_factor]}})));bx.appendChild(h('div','m',(r.note||'')+' Research only, not advice.'))}).catch(function(e){bx.textContent=e.message})};
+qsel();qfill();swing();bar();watch();fno();picks();intra();ords();auto();drawChart();loadOptions('');
+setInterval(function(){if(document.hidden)return;bar();watch();ords();auto();drawChart();loadOptions($('oe').value)},15000);
+setInterval(function(){if(!document.hidden){fno();picks();intra();swing()}},120000);
+})();
+</script></body></html>

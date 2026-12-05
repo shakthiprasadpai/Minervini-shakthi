@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fivepaisa-desk": {
+      "command": "python",
+      "args": ["C:\\Users\\shakt\\Downloads\\fivepaisa-dashboard\\fivepaisa-dashboard\\mcp_server.py"]
+    }
+  }
+}

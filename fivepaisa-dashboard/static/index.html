@@ -1,0 +1,1645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5paisa Trade Desk</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#16181d;--mute:#667085;--line:#e4e7ec;--accent:#1d4ed8;--accent-ink:#fff;
+        --good:#067647;--good-bg:#dcfae6;--bad:#b42318;--bad-bg:#fee4e2;--warn:#93370d;--warn-bg:#fef0c7;--chip:#eef2f6}
+  @media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--ink:#e8eaee;--mute:#98a2b3;--line:#2a313c;--accent:#5b8def;--accent-ink:#0b1020;
+        --good:#6ce9a6;--good-bg:#0b3a24;--bad:#fda29b;--bad-bg:#4a1713;--warn:#fec84b;--warn-bg:#42300a;--chip:#222a35}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px}
+  header{background:var(--card);border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  .brand{font-weight:700;font-size:16px}
+  nav{display:flex;gap:4px;flex:1}
+  nav a{padding:6px 12px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:600}
+  nav a.on{background:var(--chip);color:var(--ink)}
+  .badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+  .b-LIVE{background:var(--bad-bg);color:var(--bad)} .b-DRY-RUN{background:var(--warn-bg);color:var(--warn)} .b-MOCK{background:var(--chip);color:var(--mute)}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;font-weight:600}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.sm{padding:3px 9px;font-size:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  h2{margin:0 0 10px;font-size:15px} h3{margin:0 0 8px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+  label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px;font-weight:600}
+  input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .grid{display:grid;gap:12px} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:860px){.split{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:9px 8px;border-bottom:1px solid var(--line)} .num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.pick{cursor:pointer} tr.pick:hover{background:var(--chip)} tr.pick.sel{background:var(--chip);box-shadow:inset 3px 0 var(--accent)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .tile .l{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:600} .tile .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+  .rsrow{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:10px 0}
+  .rsline{display:grid;grid-template-columns:34px 1fr 64px;gap:8px;align-items:center;margin:3px 0;font-size:12px;color:var(--mute)}
+  .rstrack{background:var(--line);border-radius:4px;height:14px;overflow:hidden} .rsfill{height:100%;background:var(--accent);min-width:2px}
+  .scroll{overflow-x:auto}
+  .chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;margin:1px 2px 1px 0}
+  .ok{background:var(--good-bg);color:var(--good)} .no{background:var(--bad-bg);color:var(--bad)} .wn{background:var(--warn-bg);color:var(--warn)} .mu{background:var(--chip);color:var(--mute)}
+  .kpi{background:var(--bg);border-radius:10px;padding:10px 12px} .kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums} .kpi span{font-size:12px;color:var(--mute)}
+  .notice{border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px} .n-warn{background:var(--warn-bg);color:var(--warn)} .n-bad{background:var(--bad-bg);color:var(--bad)} .n-good{background:var(--good-bg);color:var(--good)}
+  .login{max-width:380px;margin:9vh auto}
+  .mute{color:var(--mute)} .empty{color:var(--mute);padding:10px 0}
+  .steps{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 0;padding:0;list-style:none}
+  .steps li{padding:1px 0} .steps .error{color:var(--bad);font-weight:700} .steps .ok{color:var(--good);background:none} .steps .warn{color:var(--warn)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal .card{max-width:460px;width:100%;margin:0}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .grow{flex:1}
+  .tr{display:flex;justify-content:space-between;padding:3px 0} .tr b{font-variant-numeric:tabular-nums}
+  .chtd{padding:4px 8px;width:160px} canvas.spk{display:block;width:150px;height:46px;cursor:pointer;border-radius:4px;background:var(--bg)} canvas.spk:hover{outline:2px solid var(--accent)}
+  .chov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:12px}
+  .chbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:96vw}
+  .chbox .hd{display:flex;justify-content:space-between;gap:16px;font-weight:700;margin-bottom:6px} .chbox .hd span{font-weight:400;color:var(--mute);font-size:12px} .chbox .rd{color:var(--mute);font-size:12px;min-height:18px;margin-top:6px;font-variant-numeric:tabular-nums}
+  #tk-chart canvas{display:block;margin:2px 0 10px;border-radius:6px} #tk-chart .rd{color:var(--mute);font-size:12px;min-height:16px;margin:-6px 0 8px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n, d = 2) => (n === null || n === undefined || n === '' || isNaN(n)) ? '-' : Number(n).toLocaleString('en-IN', {maximumFractionDigits: d});
+const todayIST = () => new Date(Date.now() + 19800000).toISOString().slice(0, 10); // IST calendar date
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch'}, body: JSON.stringify(body)};
+  let r;
+  try { r = await fetch(path, opt); }
+  catch (err) { const e = new Error('Cannot reach the local server. Start it with start_live.bat (or start_mock.bat) and keep that window open.'); e.offline = true; markOffline(); throw e; }
+  markOnline();
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) {
+    const e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status;
+    // Session lost (server restarted or expired): go back to the login screen instead of showing a dead page.
+    if (r.status === 401 && S.session && S.session.logged_in && path !== '/api/login') { S.session = {logged_in: false, mode: S.session.mode}; clearInterval(S.timer); renderLogin(); }
+    throw e;
+  }
+  return j;
+}
+
+// Connection watchdog: shows a banner while the server is unreachable and reloads the session as soon as it is back.
+let offlineTimer = null;
+function markOffline() {
+  if (!document.getElementById('offline')) { const d = document.createElement('div'); d.id = 'offline'; d.className = 'notice n-bad'; d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99'; d.textContent = 'Connection to the local server lost. Retrying every 3 seconds...'; document.body.appendChild(d); }
+  if (!offlineTimer) offlineTimer = setInterval(async () => {
+    try { const r = await fetch('/api/session'); if (!r.ok) return; S.session = await r.json(); markOnline(); route(); } catch (e) {}
+  }, 3000);
+}
+function markOnline() {
+  if (offlineTimer) { clearInterval(offlineTimer); offlineTimer = null; }
+  const d = document.getElementById('offline'); if (d) d.remove();
+}
+
+const S = {session: null, picks: null, sel: null, qtyManual: false, trades: [], timer: null, qTimer: null, codes: {}, quotes: {}, qmeta: {}};
+
+// ------------------------------------------------------------------ live prices
+// Any element with data-ltp="SYMBOL" shows that symbol's live price; data-chg shows % vs previous close; data-vs + data-entry shows distance to entry.
+function paintQuotes() {
+  const Q = S.quotes || {}, meta = S.qmeta || {};
+  document.querySelectorAll('[data-ltp]').forEach(e => { const q = Q[e.dataset.ltp]; if (q) e.textContent = fmt(q.ltp); });
+  document.querySelectorAll('[data-chg]').forEach(e => { const q = Q[e.dataset.chg]; if (q && q.prev_close) { const c = (q.ltp / q.prev_close - 1) * 100; e.textContent = (c >= 0 ? '+' : '') + c.toFixed(2) + '%'; e.style.color = c >= 0 ? 'var(--good)' : 'var(--bad)'; } });
+  document.querySelectorAll('[data-vs]').forEach(e => { const q = Q[e.dataset.vs], en = +e.dataset.entry; if (q && en) { const d = (en / q.ltp - 1) * 100; e.textContent = d > 0 ? d.toFixed(1) + '% to entry' : 'above entry by ' + (-d).toFixed(1) + '%'; } });
+  if (S.sel !== null && $('#f-entry')) calc();
+  const st = $('#qstat'); if (st) st.textContent = meta.time ? (meta.market_open ? 'Live ' : 'Market closed, last price ') + meta.time + ' IST' : '';
+}
+const PG = h => h || $('#page');
+function mergeAll() {
+  const pg = $('#page'); if (!pg || $('#mg-ov')) return;
+  pg.insertAdjacentHTML('beforeend', '<div id="mg-ov"></div><div id="mg-in"></div><div id="mg-sw"></div>');
+  pg.insertAdjacentHTML('afterbegin', '<div class="mute" style="margin:0 0 8px">Jump to: <a href="#" class="mg-j" data-t="mg-ov">Overview picks</a> &middot; <a href="#" class="mg-j" data-t="mg-in">Auto buy / sell &amp; Intraday scan</a> &middot; <a href="#" class="mg-j" data-t="mg-sw">Swing scan</a></div>');
+  pg.querySelectorAll('.mg-j').forEach(a => a.onclick = e => { e.preventDefault(); const t = $('#' + a.dataset.t); if (t) t.scrollIntoView({behavior: 'smooth'}); });
+  pageOverview($('#mg-ov')); pageIntraday($('#mg-in')); pageSwing($('#mg-sw'));
+}
+
+function startQuotes() {
+  clearInterval(S.qTimer);
+  const run = async () => {
+    if (document.hidden) return;
+    const syms = [...new Set([...document.querySelectorAll('[data-ltp]')].map(e => e.dataset.ltp))].slice(0, 50);
+    if (!syms.length) return;
+    try {
+      const r = await api('/api/quotes?q=' + encodeURIComponent(syms.map(s => S.codes[s] ? s + ':' + S.codes[s] : s).join(',')));
+      S.quotes = Object.assign(S.quotes, r.quotes); S.qmeta = r; paintQuotes();
+    } catch (e) { const st = $('#qstat'); if (st) st.textContent = 'Live prices unavailable: ' + e.message; }
+  };
+  run(); S.qTimer = setInterval(run, 5000);
+}
+
+// ------------------------------------------------------------------ boot / routing
+async function boot() {
+  try { S.session = await api('/api/session'); } catch (e) { S.session = {logged_in: false, mode: '?'}; }
+  route();
+}
+window.addEventListener('hashchange', route);
+
+function route() {
+  clearInterval(S.timer); clearInterval(S.qTimer);
+  const parts = location.hash.slice(2).split('/');
+  if (parts[0] === 'screener' && parts[1]) {   // link from an alert: open that stock's order ticket, filled in
+    S.want = {sym: decodeURIComponent(parts[1]).toUpperCase(), plan: parts[2] || ''};
+    history.replaceState(null, '', '#/screener');
+  }
+  if (!S.session.logged_in) return renderLogin();
+  const pages = {overview: pageOverview, screener: pageScreener, desk: pageDesk, tapetide: pageTapetide, portfolio: pagePortfolio, orders: pageOrders, automation: pageAutomation, fnoscan: pageFnoScan, intraday: pageIntraday, swing: pageSwing, archive: pageArchive, charts: pageCharts, dashboard: pageDashboard};
+  let page = location.hash.slice(2).split('/')[0] || 'screener';
+  if (page === 'overview' || page === 'intraday') { page = 'screener'; history.replaceState(null, '', '#/screener'); }
+  if (page === 'fnoscan') { S.capF = 'F&O'; page = 'screener'; history.replaceState(null, '', '#/screener'); }
+  if (!pages[page]) { page = 'screener'; history.replaceState(null, '', '#/screener'); } // unknown or broken link falls back to the Screener
+  shell(page);
+  pages[page]();
+}
+
+function shell(page) {
+  const m = S.session.mode;
+  $('#app').innerHTML = `
+    <header><div class="wrap">
+      <span class="brand">5paisa Trade Desk</span>
+      <nav>${[['dashboard','Dashboard'],['screener','Screener'],['desk','Trade Desk'],['tapetide','Tapetide'],['portfolio','Portfolio'],['orders','Orders'],['archive','Archive'],['charts','Charts'],['automation','Automation']].map(([k,l]) => `<a href="#/${k}" class="${page===k?'on':''}">${l}</a>`).join('')}</nav>
+      <span class="badge b-${esc(m)}" title="${m==='LIVE'?'Orders are sent to 5paisa':m==='DRY-RUN'?'No orders are sent':'Fake broker'}">${esc(m)}</span>
+      <span class="mute" id="qstat"></span><span class="mute">${esc(S.session.client_code)}</span>
+      <button id="logout">Logout</button>
+    </div></header>
+    <div class="wrap" id="page"></div><div id="modal"></div>`;
+  $('#logout').onclick = async () => {
+    await api('/api/logout', {}); S.session = await api('/api/session'); S.picks = null; S.sel = null; location.hash = ''; route();
+  };
+}
+
+// ------------------------------------------------------------------ login
+function renderLogin() {
+  $('#app').innerHTML = `
+    <div class="wrap"><div class="card login">
+      <h2>Sign in to 5paisa</h2>
+      <p class="mute" style="margin-top:0">Enter your client code, your 5paisa PIN and the 6-digit OTP from your authenticator app. They go from this page to the dashboard on your own computer and straight on to 5paisa. Nothing is saved. API keys stay in <code>.env</code>.</p>
+      <span class="badge b-${esc(S.session.mode)}">${esc(S.session.mode)} mode</span>
+      <form id="otpf" method="post" action="javascript:void(0)" style="margin-top:14px">
+        <div><label for="lc">Client code</label><input id="lc" name="username" autocomplete="username" inputmode="text"></div>
+        <div style="margin-top:8px"><label for="lp">PIN</label><input id="lp" type="password" name="password" autocomplete="current-password" inputmode="numeric"></div>
+        <div style="margin-top:8px"><label for="lo">OTP (6 digits, authenticator app)</label><input id="lo" autocomplete="one-time-code" inputmode="numeric" maxlength="6"></div>
+        <button class="primary" id="lb" type="submit" style="width:100%;margin-top:12px">Log in with OTP</button>
+      </form>
+      <div id="oerr"></div>
+      <details style="margin-top:14px"><summary class="mute" style="cursor:pointer">Other way: log in on 5paisa's own page</summary>
+        <div style="margin-top:8px"><button id="ob" type="button" style="width:100%">Log in with 5paisa web page (OTP)</button></div>
+      </details>
+      <details style="margin-top:10px"><summary class="mute" style="cursor:pointer">Came back without logging in? Paste the RequestToken</summary>
+        <p class="mute">After the OTP you land here with <code>RequestToken=...</code> in the address bar. Paste that token (or the whole address) below.</p>
+        <div><label for="rt">RequestToken</label><input id="rt" autocomplete="off"></div>
+        <button class="primary" id="tb" type="button" style="margin-top:8px">Log in with token</button>
+      </details>
+    </div></div>`;
+  S.timer = setInterval(async () => {   // the server may log in by itself (AUTO_LOGIN): move on when it does
+    try { const j = await (await fetch('/api/session')).json(); if (j.logged_in) { S.session = j; route(); } } catch (e) {}
+  }, 5000);
+  const fail = m => { $('#oerr').innerHTML = `<div class="notice n-bad" style="margin-top:10px">${esc(m)}</div>`; $('#ob').disabled = false; $('#lb').disabled = false; };
+  const finish = async token => {
+    $('#ob').disabled = true; $('#oerr').innerHTML = '<div class="notice" style="margin-top:10px">Signing in...</div>';
+    try { S.session = await api('/api/login/token', {request_token: token}); history.replaceState(null, '', '/#/' + (S.want ? 'screener' : 'overview')); route(); }
+    catch (e) { fail(e.message); }
+  };
+  $('#ob').onclick = async () => {
+    $('#ob').disabled = true; $('#oerr').innerHTML = '';
+    let r;
+    try { r = await fetch('/api/login/oauth-url'); } catch (e) { fail('Could not reach the server. Is the dashboard window still running? Open http://127.0.0.1:5000 exactly.'); return; }
+    try { const j = await r.json(); if (j.url) { window.location.href = j.url; return; } fail(j.error || 'Could not build the login link'); }
+    catch (e) { fail('Server answered HTTP ' + r.status + ' but not with JSON. Check the dashboard window for the error.'); }
+  };
+  $('#tb').onclick = () => finish($('#rt').value);
+  try { const sc = localStorage.getItem('fp_client_code'); if (sc) { $('#lc').value = sc; setTimeout(() => ($('#lp').value ? $('#lo') : $('#lp')).focus(), 50); } } catch (e) {}   // the client code is remembered on this computer; the PIN is left to the browser's password manager
+  $('#otpf').onsubmit = async ev => {
+    ev.preventDefault();
+    const code = $('#lc').value.trim(), pin = $('#lp').value.trim(), totp = $('#lo').value.replace(/\s/g, '');
+    if (!code || !pin || !/^\d{6}$/.test(totp)) { fail('Enter your client code, your PIN and the 6-digit OTP.'); return; }
+    $('#lb').disabled = true; $('#oerr').innerHTML = '<div class="notice" style="margin-top:10px">Signing in...</div>';
+    try { S.session = await api('/api/login', {client_code: code, pin: pin, totp: totp}); try { localStorage.setItem('fp_client_code', code); } catch (e) {} $('#lp').value = ''; $('#lo').value = ''; history.replaceState(null, '', '/#/' + (S.want ? 'screener' : 'overview')); route(); }
+    catch (e) { $('#lo').value = ''; fail(e.message); }
+  };
+  const qt = new URLSearchParams(location.search).get('RequestToken');   // back from 5paisa: finish by itself
+  if (qt) { $('#rt').value = qt; finish(qt); }
+}
+
+// ------------------------------------------------------------------ Trade Desk (Minervini SEPA dashboard)
+const futBtns = (market, sym, expiry) => `<button type="button" class="sm fut-btn" data-m="${market}" data-s="${esc(sym)}" data-e="${esc(expiry || '')}" data-side="buy" style="color:var(--good)">Buy</button> <button type="button" class="sm fut-btn" data-m="${market}" data-s="${esc(sym)}" data-e="${esc(expiry || '')}" data-side="sell" style="color:var(--bad)">Sell</button>`;
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest && ev.target.closest('.fut-btn'); if (!b) return;
+  ev.stopPropagation();
+  const side = b.dataset.side, what = (b.dataset.m === 'fno' ? 'F&O future ' : 'commodity future ') + b.dataset.s + (b.dataset.e ? ' ' + b.dataset.e : '');
+  if (!confirm(side.toUpperCase() + ' 1 lot of ' + what + '?\n\nOne LIMIT order just through the live price. NO stop-loss is placed for you. If the dashboard is in DRY-RUN mode nothing is sent.')) return;
+  b.disabled = true;
+  try { const r = await api('/api/fut/order', {market: b.dataset.m, symbol: b.dataset.s, expiry: b.dataset.e, side, lots: 1}); alert(r.message + '\n\n' + r.side + ' ' + r.lots + ' lot (' + r.qty + ') ' + r.symbol + ' ' + r.expiry + ' limit ' + r.limit + ' (live ' + r.ltp + ')'); }
+  catch (e) { alert('Not sent: ' + e.message); }
+  b.disabled = false;
+});
+
+function pageDashboard() {
+  $('#page').innerHTML = '<div class="card" style="padding:0;overflow:hidden"><iframe title="Dashboard" src="/static/cockpit.html" style="width:100%;height:calc(100vh - 110px);min-height:640px;border:0"></iframe></div>';
+}
+
+function pageTapetide() {
+  $('#page').innerHTML = '<div class="card" style="padding:0;overflow:hidden"><iframe title="Tapetide scores and charts" src="/static/tapetide/index.html" style="width:100%;height:calc(100vh - 110px);min-height:560px;border:0;background:#050508"></iframe></div><p class="mute" style="margin-top:8px">Tapetide scores are a static snapshot (2 Dec 2026), shown for research only. Not investment advice. Entry, stop and targets stay on the Trade Desk.</p>';
+}
+
+function pageDesk() {
+  $('#page').innerHTML = '<div class="card" style="padding:0;overflow:hidden"><iframe title="Minervini Trade Desk" src="/static/desk.html" style="width:100%;height:calc(100vh - 110px);min-height:560px;border:0;background:#050508"></iframe></div><p class="mute" style="margin-top:8px">Trade Desk blank? It loads React from a CDN, so it needs internet. <a href="/static/desk.html" target="_blank" rel="noopener">Open it in its own tab</a>.</p>';
+  fetch('/static/desk.html', {method: 'HEAD'}).then(r => { if (!r.ok) $('#page').insertAdjacentHTML('afterbegin', '<div class="notice n-bad">static/desk.html is missing from the project folder. Restore it from your backup.</div>'); }).catch(() => {});
+}
+
+// ------------------------------------------------------------------ screener + ticket
+// ------------------------------------------------------------------ Overview (tiles, risk sizer, Trend Template, RS)
+async function pageOverview(H) {
+  PG(H).innerHTML = '<div class="card empty">Loading overview...</div>';
+  try { if (!S.picks) S.picks = await api('/api/picks'); } catch (e) { return PG(H).innerHTML = `<div class="notice n-bad">${esc(e.message)}</div>`; }
+  const P = S.picks.picks, cnt = st => P.filter(p => p.status === st).length;
+  let FNO = new Set(); try { FNO = new Set((await api('/api/options/symbols')).symbols || []); } catch (e) { /* F&O badge is optional */ }
+  const plan = S.ovPlan || 'breakout', budget = S.ovBudget || 10000;
+  const lvl = p => (p.plans && p.plans[plan]) || p;
+  const rules = p => { const c = checks(p); return [['Price > 150 & 200DMA', p.close > p.sma150 && p.close > p.sma200], ['150DMA > 200DMA', p.sma150 > p.sma200],
+    ['200DMA rising 1m', c[6][1]], ['50DMA > 150 & 200DMA', c[3][1]], ['Price > 50DMA', c[0][1]], ['30% above 52w low', c[4][1]], ['Within 25% of 52w high', c[5][1]]]; };
+  const rsMax = Math.max(1, ...P.flatMap(p => p.rs ? [p.rs.r3, p.rs.r6, p.rs.r12] : [0]));
+  PG(H).innerHTML = `
+    <div class="notice n-warn" ${S.picks.asof === todayIST() ? 'hidden' : ''}>Data is from the <b>${esc(S.picks.asof)}</b> close. Moving averages and 52-week range come from the NSE bhavcopy.</div>
+    <div class="tiles">
+      <div class="tile"><div class="l">Total picks</div><div class="v">${P.length}</div></div>
+      <div class="tile"><div class="l">Triggered</div><div class="v">${cnt('Triggered')}</div></div>
+      <div class="tile"><div class="l">Watching</div><div class="v">${cnt('Watch')}</div></div>
+      <div class="tile"><div class="l">Planning</div><div class="v">${cnt('Planning')}</div></div>
+    </div>
+    ${H ? '' : '<div id="intracard"></div>'}
+    <div class="card"><h2>Picks tracker</h2>
+      <div class="grid g3" style="margin-bottom:12px">
+        <div><label for="ov-plan">Plan</label><select id="ov-plan"><option value="breakout">Breakout</option><option value="pullback">Pullback</option></select></div>
+        <div><label for="ov-budget">Risk budget per trade (Rs)</label><input id="ov-budget" type="number" min="0" step="500" value="${budget}"></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Ticker</th><th>Cap</th><th class="num">Live</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Risk/share</th><th class="num">Shares at budget</th><th class="num">R:R T1</th><th>Status</th><th>Trade</th><th>Chart</th><th>Pattern</th><th>Mode</th><th>Note</th></tr></thead><tbody>
+      ${P.map(p => { const l = lvl(p), r = l.entry - l.stop, q = budget > 0 && r > 0 ? Math.floor(budget / r) : 0;
+        return `<tr><td><b>${esc(p.symbol)}</b></td><td>${esc(p.cap || '')}</td><td class="num"><b data-ltp="${esc(p.symbol)}">-</b><div style="font-size:11px" data-chg="${esc(p.symbol)}"></div><div class="mute" style="font-size:11px" data-vs="${esc(p.symbol)}" data-entry="${l.entry}"></div></td><td class="num">${fmt(l.entry)}</td><td class="num">${fmt(l.stop)}</td><td class="num">${fmt(r)}</td><td class="num">${q || '–'}</td><td class="num">${r > 0 ? ((l.t1 - l.entry) / r).toFixed(2) : '–'}</td>
+          <td><span class="chip ${p.status === 'Triggered' ? 'ok' : p.status === 'Watch' ? 'wn' : 'mu'}">${esc(p.status || '')}</span></td><td class="qtd" style="white-space:nowrap"><button type="button" class="sm ov-b" data-q="buy" data-s="${esc(p.symbol)}" style="color:var(--good)">Buy</button> <button type="button" class="sm ov-b" data-q="sell" data-s="${esc(p.symbol)}" style="color:var(--bad)">Sell</button> <button type="button" class="sm ov-a" data-s="${esc(p.symbol)}" data-b="${l.entry}" data-st="${l.stop}" data-t="${l.t1 ?? p.t1 ?? ''}" data-m="${esc(p.mode || 'Swing')}" title="Auto: buy when the price reaches Entry, stop at Stop, sell at T1">Auto</button>${FNO.has(p.symbol) ? ` <span class="chip ok" title="F&O stock">F&amp;O</span>` : ''}<div class="qm mute" style="font-size:11px;max-width:200px;white-space:normal"></div></td>${fnoCells(p.symbol)}<td><span class="chip ${p.mode === 'Swing' ? 'mu' : 'wn'}">${esc(p.mode || 'Swing')}</span></td><td class="mute" style="font-size:12px;max-width:220px;white-space:normal">${esc(p.pattern)}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <p class="mute" style="margin-bottom:0">Buy and Sell act at once (Buy: limit just above the live price, sized from your risk limit, the pick's stop placed after the fill; Sell: market, stop cancelled first). Auto arms a rule for today: buy when the price reaches Entry, stop at Stop, sell everything at T1 (see Auto buy / sell on the Intraday page). Shares = risk budget / risk per share. Arithmetic only, not advice. Open the Screener to place an order.</p>
+    </div>
+    <div class="split">
+      <div class="card"><h2>Trend Template (Minervini)</h2><div class="scroll"><table><thead><tr><th>Rule</th>${P.map(p => `<th class="num">${esc(p.symbol)}</th>`).join('')}</tr></thead><tbody>
+        ${rules(P[0] || {}).map((r, i) => `<tr><td>${esc(r[0])}</td>${P.map(p => { const ok = rules(p)[i][1]; return `<td class="num"><span class="chip ${ok ? 'ok' : 'wn'}">${ok ? '✓' : '✗'}</span></td>`; }).join('')}</tr>`).join('')}
+        <tr><td>RS rating 70+</td>${P.map(p => p.rs_rating ? `<td class="num"><span class="chip ${p.rs_rating.value >= 70 ? 'ok' : 'wn'}" title="Approximate 1-99 percentile as of ${esc(p.rs_rating.asof)}${p.rs_rating.p3 != null ? ': 3m ' + p.rs_rating.p3 + ', 6m ' + p.rs_rating.p6 + ', 1y ' + p.rs_rating.p12 : ''}">${p.rs_rating.value}</span></td>` : '<td class="num mute" title="No RS rating saved for this pick yet">n/a</td>').join('')}</tr>
+      </tbody></table></div><p class="mute" style="margin-bottom:0">Rules 1-7 are computed from price data. Rule 8 (RS rating) is an approximate 1-99 percentile of 3m/6m/1y return against all listed stocks, saved per pick in picks.json (n/a until set).</p></div>
+      <div class="card"><h2>Relative strength vs Nifty</h2><p class="mute" style="margin-top:0">Percentage points ahead of the Nifty over each window.</p>
+        ${P.filter(p => p.rs).map(p => `<div class="rsrow"><b>${esc(p.symbol)}</b><div>${[['3m', p.rs.r3], ['6m', p.rs.r6], ['12m', p.rs.r12]].map(([w, v]) =>
+          `<div class="rsline"><span>${w}</span><div class="rstrack"><div class="rsfill" style="width:${Math.max(0, v / rsMax * 100)}%"></div></div><span>${v > 0 ? '+' : ''}${v}%</span></div>`).join('')}</div></div>`).join('') || '<p class="mute">No relative-strength data.</p>'}
+      </div>
+    </div>`;
+  $('#ov-plan').value = plan;
+  fnoCharts(PG(H), Object.fromEntries(P.map(p => { const l = lvl(p); return [p.symbol, {symbol: p.symbol, entry: l.entry, stop: l.stop, t1: l.t1 ?? p.t1, t2: l.t2 ?? p.t2}]; })));
+  document.querySelectorAll('.ov-b').forEach(b => b.onclick = async () => {
+    const td = b.closest('td'), m = td.querySelector('.qm'), bs = td.querySelectorAll('button');
+    bs.forEach(x => x.disabled = true); m.style.color = ''; m.textContent = (b.dataset.q === 'buy' ? 'Buying' : 'Selling') + '...';
+    try { const d = await api('/api/quick/' + b.dataset.q, {symbol: b.dataset.s}); m.style.color = 'var(--good)'; m.textContent = (d.message || 'Done') + (d.qty ? ` (${d.qty} sh, limit ${fmt(d.limit)})` : ''); }
+    catch (err) { m.style.color = 'var(--bad)'; m.textContent = err.message; }
+    bs.forEach(x => x.disabled = false);
+  });
+  document.querySelectorAll('.ov-a').forEach(b => b.onclick = async () => {
+    const m = b.closest('td').querySelector('.qm'); m.style.color = ''; m.textContent = 'Arming...';
+    try { const d = await api('/api/intraday/rules', {symbol: b.dataset.s, buy_at: b.dataset.b, stop: b.dataset.st, sell_at: b.dataset.t, mode: b.dataset.m}); m.style.color = 'var(--good)'; m.textContent = `Armed: buy ${fmt(d.rule.buy_at)}, stop ${fmt(d.rule.stop)}, sell ${fmt(d.rule.sell_at)}. Track it on Intraday.`; }
+    catch (err) { m.style.color = 'var(--bad)'; m.textContent = err.message; }
+  });
+  if ($('#intracard')) intraCard($('#intracard'));
+  $('#ov-plan').onchange = e => { S.ovPlan = e.target.value; pageOverview(H); };
+  $('#ov-budget').onchange = e => { S.ovBudget = Math.max(0, +e.target.value || 0); pageOverview(H); };
+  P.forEach(p => { if (p.scrip_code) S.codes[p.symbol] = p.scrip_code; });
+  startQuotes();
+}
+
+function checks(p) {
+  const aboveLow = (p.close / p.lo52 - 1) * 100, fromHigh = (p.close / p.hi52 - 1) * 100;
+  return [
+    ['> 50DMA', p.close > p.sma50], ['> 150DMA', p.close > p.sma150], ['> 200DMA', p.close > p.sma200],
+    ['50>150>200', p.sma50 > p.sma150 && p.sma150 > p.sma200], ['30% above low', aboveLow >= 30], ['within 25% of high', fromHigh >= -25],
+    ['200DMA rising 1m', p.sma200_prev ? p.sma200 > p.sma200_prev : false]
+  ];
+}
+
+// ------------------------------------------------------------------ Automation
+async function pageAutomation() {
+  const draw = async () => {
+    let st, sc = {};
+    try { [st, sc] = await Promise.all([api('/api/auto/status'), api('/api/auto/scan')]); }
+    catch (e) { return $('#page').innerHTML = `<div class="notice n-bad">${esc(e.message)}</div>`; }
+    if (!$('#page') || !location.hash.startsWith('#/automation')) return;
+    if (!st.enabled) return $('#page').innerHTML = '<div class="notice n-warn">Automation is off (AUTOMATION=0 in .env).</div>';
+    if (!S.picks) { try { S.picks = await api('/api/picks'); } catch (e) {} }
+    const picks = (S.picks && S.picks.picks) || [], dropped = (S.picks && S.picks.dropped) || [];
+    const chip = (ok, t, why) => `<span class="chip ${ok ? 'ok' : 'wn'}" title="${esc(why || '')}">${esc(t)}</span>`;
+    const jobs = [['pre_market', 'Morning check (08:45)'], ['after_close', 'Evening scan (18:30 on)'], ['alerts', 'Alerts (09:15-15:30)']];
+    const rows = jobs.map(([k, l]) => { const j = st.jobs[k] || {}; return `<tr><td>${l}</td><td>${j.state ? chip(j.state === 'ok', j.state) : '<span class="mute">not yet</span>'}</td><td class="mute">${esc((j.last_run || '').replace('T', ' '))}</td><td>${st.done[k] === todayIST() ? '✓ today' : ''}</td><td class="mute" style="font-size:12px">${esc(j.message || '')}</td></tr>`; }).join('');
+    const bucket = ['Large', 'Mid', 'Small', 'Micro', 'Nano', 'IPO'];
+    const cand = sc.candidates || {}, pass = sc.passers || {};
+    $('#page').innerHTML = `
+      <div class="card"><h2>Automation</h2>
+        <div>${chip(st.logged_in, st.logged_in ? 'Logged in' : 'Logged out')}${chip(st.auto_login, st.auto_login ? 'Auto-login on' : 'Auto-login off', 'Set AUTO_LOGIN=1, CLIENT_CODE, LOGIN_PIN and TOTP_SECRET in .env')}${chip(st.channels.length > 0, st.channels.length ? 'Alerts: ' + st.channels.join(' + ') : 'No Telegram/email set', 'Set TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID, or SMTP_HOST + ALERT_EMAIL_TO, in .env')}<span class="chip mu">${esc(st.mode)}</span></div>
+        ${st.login.last_error ? `<div class="notice n-warn" style="margin-top:8px">Last auto-login error: ${esc(st.login.last_error)}</div>` : ''}
+        ${st.channels.length ? '' : '<div class="notice n-warn" style="margin-top:8px">No alert channel is set up, so alerts are only listed on this page. Add Telegram or email settings to .env to get them on your phone.</div>'}
+        <div style="margin:10px 0;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="chip mu" data-run="scan" style="cursor:pointer">Run scan now</button>
+          <button class="chip mu" data-run="after_close" style="cursor:pointer">Download data + scan</button>
+          <button class="chip mu" data-run="pre_market" style="cursor:pointer">Run morning check</button>
+          <button class="chip mu" data-run="alerts" style="cursor:pointer">Check alerts now</button>
+          <button class="chip mu" data-run="summary" style="cursor:pointer">Send test message</button>
+          <span id="runmsg" class="mute" style="font-size:12px"></span>
+        </div>
+        <div class="scroll"><table><thead><tr><th>Job</th><th>Last result</th><th>Last run</th><th>Done</th><th>Message</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>
+      <div id="setupcard"></div>
+      <div class="card"><h2>Market scan <span class="mute" style="font-weight:400">${sc.asof ? 'data to ' + esc(sc.asof) + ', ' + esc(String(sc.days)) + ' days, source: ' + esc(sc.source || '') : 'not run yet'}</span></h2>
+        ${sc.note ? `<div class="notice n-warn">${esc(sc.note)}</div>` : ''}
+        ${sc.asof && sc.asof !== todayIST() ? `<div class="mute" style="font-size:12px;margin-bottom:6px">The scan uses the last published bhavcopy. Today's file normally appears after about 18:30.</div>` : ''}
+        ${sc.asof ? `<div class="scroll"><table><thead><tr><th>Bucket</th><th class="num">Passing all rules (RS >= ${esc(String((sc.settings || {}).min_rs))})</th><th>Best by RS</th><th>On your list</th></tr></thead><tbody>${bucket.map(b => `<tr><td><b>${b}</b></td><td class="num">${esc(String(pass[b] ?? 0))}</td><td class="mute">${esc((cand[b] || []).slice(0, 5).join(', ') || '-')}</td><td>${picks.filter(p => b === 'IPO' ? p.ipo : p.cap === b).map(p => `<span class="chip ${p.auto ? 'ok' : 'mu'}" title="${p.auto ? 'Added by the scan' : 'Your own pick'}">${esc(p.symbol)}</span>`).join('') || '-'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="mute" style="font-size:12px;margin-top:6px">Universe ${esc(String(sc.universe))} stocks. Green chips were added by the scan, grey ones are yours and are never removed automatically. ${sc.gaps ? esc(String(sc.gaps)) + ' trading day(s) are missing from the data folder.' : ''}</div>` : ''}
+        ${dropped.length ? `<div class="mute" style="font-size:12px;margin-top:8px"><b>Recently dropped:</b> ${dropped.slice(-6).reverse().map(d => esc(d.symbol + ' (' + d.reason + ', ' + d.asof + ')')).join('; ')}</div>` : ''}
+      </div>
+      <div class="card"><h2>Recent alerts</h2>${(st.recent_alerts || []).length ? st.recent_alerts.slice().reverse().map(a => `<div style="margin:6px 0"><span class="mute">${esc(a.time.replace('T', ' ').slice(5, 16))}</span> ${esc(a.text.split('\n')[0])} ${a.link ? `<a href="${esc(a.link.replace(/^https?:\/\/[^/]+/, ''))}">Open ticket</a>` : ''} <span class="mute" style="font-size:11px">${a.sent.length ? 'sent: ' + esc(a.sent.join(', ')) : 'not sent'}${Object.keys(a.errors || {}).length ? ' / error: ' + esc(JSON.stringify(a.errors)) : ''}</span></div>`).join('') : '<div class="empty">None yet this session.</div>'}</div>
+      <div class="card"><h2>Log</h2><pre class="mute" style="white-space:pre-wrap;font-size:12px;margin:0">${esc((st.log || []).slice(-20).join('\n') || 'Nothing yet.')}</pre></div>`;
+    if ($('#setupcard')) setupsCard($('#setupcard'));
+    document.querySelectorAll('[data-run]').forEach(b => b.onclick = async () => {
+      try { await api('/api/auto/run', {job: b.dataset.run}); $('#runmsg').textContent = 'Started. This page refreshes by itself.'; S.picks = null; }
+      catch (e) { $('#runmsg').textContent = e.message; }
+    });
+  };
+  await draw();
+  S.timer = setInterval(draw, 5000);
+}
+
+// ------------------------------------------------------------------ price charts (Screener list + order ticket)
+const chart = (() => {
+  const cache = {};
+  const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
+  const data = sym => cache[sym] || (cache[sym] = api('/api/chart/' + encodeURIComponent(sym)).catch(e => { delete cache[sym]; throw e; }));
+  const setup = (cv, w, h) => { const r = window.devicePixelRatio || 1; cv.width = w * r; cv.height = h * r; cv.style.width = w + 'px'; cv.style.height = h + 'px'; const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return g; };
+  const line = (g, a, X, Y, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); let on = false; a.forEach((v, i) => { if (v == null) return; if (!on) { g.moveTo(X(i), Y(v)); on = true; } else g.lineTo(X(i), Y(v)); }); g.stroke(); };
+  const levels = p => [[p.t1, col('--good'), 'T1'], [p.entry, col('--accent'), 'Entry'], [p.stop, col('--bad'), 'Stop']].filter(l => l[0] != null);
+
+  function spark(cv, d, p) {
+    const W = 150, H = 46, g = setup(cv, W, H), c = d.bars.map(b => b.c), m = d.ma50;
+    const vals = c.concat(m.filter(v => v != null));
+    (d.patterns || []).forEach(q => q.lines.forEach(s => vals.push(s[1], s[3])));
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+    const X = i => 2 + i * (W - 4) / Math.max(1, c.length - 1), Y = v => H - 3 - (v - lo) / (hi - lo) * (H - 6);
+    levels(p).forEach(l => { if (l[0] > lo && l[0] < hi) { g.strokeStyle = l[1]; g.globalAlpha = .75; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, Y(l[0])); g.lineTo(W, Y(l[0])); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; } });
+    line(g, m, X, Y, col('--mute'), 1);
+    (d.patterns || []).forEach(q => { g.strokeStyle = q.bias === 'bearish' ? col('--bad') : q.id === 'vcp' ? '#d946ef' : '#0ea5b7'; g.lineWidth = 1.2; q.lines.forEach(s => { g.beginPath(); g.moveTo(X(s[0]), Y(s[1])); g.lineTo(X(s[2]), Y(s[3])); g.stroke(); }); });
+    line(g, c, X, Y, c[c.length - 1] >= c[0] ? col('--good') : col('--bad'), 1.6);
+  }
+
+  // Candles + volume + 50/150/200DMA + entry/stop/T1, with a hover read-out in `info`.
+  function big(cv, d, p, info, W, H) {
+    const n = d.bars.length, VH = Math.round(H * 0.15), PH = H - VH - 18, RW = 62, g = setup(cv, W, H);
+    const up = col('--good'), dn = col('--bad'), grid = col('--line'), mute = col('--mute');
+    const pv = []; d.bars.forEach(b => pv.push(b.h, b.l));
+    ['ma50', 'ma150', 'ma200'].forEach(k => d[k].forEach(v => { if (v != null) pv.push(v); }));
+    const base = Math.min(...pv), top = Math.max(...pv);
+    levels(p).forEach(l => { if (l[0] > base * 0.8 && l[0] < top * 1.2) pv.push(l[0]); });
+    (d.patterns || []).forEach(q => { q.lines.forEach(s => pv.push(s[1], s[3])); [q.trigger, q.stop].forEach(v => { if (v != null && v > base * 0.8 && v < top * 1.2) pv.push(v); }); });
+    let lo = Math.min(...pv), hi = Math.max(...pv); const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+    const pw = W - RW, step = pw / n, bw = Math.max(1, step * 0.65);
+    const X = i => step * (i + 0.5), Y = v => PH - (v - lo) / (hi - lo) * (PH - 6);
+    const vmax = Math.max(...d.bars.map(b => b.v)) || 1;
+    g.font = '11px system-ui,sans-serif'; g.textBaseline = 'middle';
+    for (let k = 0; k <= 5; k++) { const v = lo + (hi - lo) * k / 5, y = Y(v); g.strokeStyle = grid; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); g.fillStyle = mute; g.textAlign = 'left'; g.fillText(fmt(v), pw + 6, y); }
+    d.bars.forEach((b, i) => {
+      const c = b.c >= b.o ? up : dn; g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(X(i), Y(b.h)); g.lineTo(X(i), Y(b.l)); g.stroke();
+      const y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c)); g.fillRect(X(i) - bw / 2, y1, bw, Math.max(1, y2 - y1));
+      g.globalAlpha = .4; const vh = b.v / vmax * VH; g.fillRect(X(i) - bw / 2, H - vh, bw, vh); g.globalAlpha = 1;
+    });
+    line(g, d.ma50, X, Y, '#f08a0b', 1.3); line(g, d.ma150, X, Y, '#8b5cf6', 1.3); line(g, d.ma200, X, Y, mute, 1.3);
+    levels(p).forEach(l => { if (l[0] <= lo || l[0] >= hi) return; const y = Y(l[0]); g.strokeStyle = l[1]; g.lineWidth = 1; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); g.setLineDash([]); g.fillStyle = l[1]; g.textAlign = 'right'; g.fillText(l[2] + ' ' + fmt(l[0]), pw - 4, y - 7); });
+    (d.patterns || []).forEach(q => { const cc = q.bias === 'bearish' ? col('--bad') : q.id === 'vcp' ? '#d946ef' : '#0ea5b7';
+      q.lines.forEach(s => { g.strokeStyle = cc; g.lineWidth = 1.5; g.setLineDash([]); g.beginPath(); g.moveTo(X(s[0]), Y(s[1])); g.lineTo(X(s[2]), Y(s[3])); g.stroke(); g.fillStyle = cc; g.textAlign = 'left'; g.fillText(s[4], Math.max(2, X(s[0]) + 2), Y(s[1]) - 6); });
+      if (q.bias !== 'bearish' && q.target != null && q.target > lo && q.target < hi) { const ty = Y(q.target); g.strokeStyle = cc; g.lineWidth = 1; g.setLineDash([2, 4]); g.beginPath(); g.moveTo(0, ty); g.lineTo(pw, ty); g.stroke(); g.setLineDash([]); g.fillStyle = cc; g.textAlign = 'right'; g.fillText('Pattern target ' + fmt(q.target), pw - 4, ty - 7); } });
+    const dix = {}; d.bars.forEach((b, i) => { dix[b.d] = i; });
+    (d.candles || []).forEach(k => { const i = dix[k.date]; if (i == null) return; const b = d.bars[i], bull = k.bias === 'bullish', bear = k.bias === 'bearish', cc = bull ? up : bear ? dn : mute;
+      const y = bear ? Y(b.h) - 7 : Y(b.l) + 7; g.fillStyle = cc; g.beginPath();
+      if (bear) { g.moveTo(X(i), y + 4); g.lineTo(X(i) - 3.5, y - 3); g.lineTo(X(i) + 3.5, y - 3); } else { g.moveTo(X(i), y - 4); g.lineTo(X(i) - 3.5, y + 3); g.lineTo(X(i) + 3.5, y + 3); }
+      g.closePath(); g.fill(); });
+    let mo = ''; g.fillStyle = mute; g.textAlign = 'left';
+    d.bars.forEach((b, i) => { const m = b.d.slice(0, 7); if (m !== mo) { mo = m; g.fillText(b.d.slice(5, 7) + '/' + b.d.slice(2, 4), X(i), PH + 12); } });
+    { // legend: what every line on this chart is
+      const items = [['50DMA', '#f08a0b', 0], ['150DMA', '#8b5cf6', 0], ['200DMA', mute, 0]];
+      levels(p).forEach(l => items.push([l[2] + ' ' + fmt(l[0]), l[1], 1]));
+      if ((d.patterns || []).some(q => q.id === 'vcp')) items.push(['VCP T1..Tn, pivot', '#d946ef', 0]);
+      if ((d.patterns || []).some(q => q.id !== 'vcp')) items.push(['Pattern', '#0ea5b7', 0]);
+      items.push(['Volume', mute, 2]);
+      g.font = '11px system-ui,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      const tw = items.map(it => g.measureText(it[0]).width + 30), tot = tw.reduce((a, b) => a + b, 0) + 8;
+      g.fillStyle = col('--card') || '#fff'; g.globalAlpha = .85; g.fillRect(4, 3, tot, 18); g.globalAlpha = 1;
+      let x = 10; items.forEach((it, k) => { g.strokeStyle = g.fillStyle = it[1]; g.lineWidth = 2;
+        if (it[2] === 2) { g.globalAlpha = .4; g.fillRect(x, 8, 14, 8); g.globalAlpha = 1; } else { g.setLineDash(it[2] === 1 ? [4, 3] : []); g.beginPath(); g.moveTo(x, 12); g.lineTo(x + 14, 12); g.stroke(); g.setLineDash([]); }
+        g.fillStyle = mute; g.fillText(it[0], x + 18, 12); x += tw[k]; });
+      g.lineWidth = 1;
+    }
+    const last = d.bars[n - 1];
+    info.textContent = 'Last candle ' + last.d + '   C ' + fmt(last.c) + '   Hover a candle for its values';
+    cv.onmousemove = e => { const r = cv.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / step); if (i < 0 || i >= n) return; const b = d.bars[i];
+      info.textContent = b.d + '   O ' + fmt(b.o) + '  H ' + fmt(b.h) + '  L ' + fmt(b.l) + '  C ' + fmt(b.c) + '   Vol ' + Number(b.v).toLocaleString('en-IN'); };
+  }
+
+  const chipOf = q => q.bias === 'bearish' ? 'no' : q.state === 'breakout' ? 'ok' : 'mu';
+  const ptText = q => `${esc(q.name)} (${esc(q.bias)}, ${esc(q.state)}): trigger ${fmt(q.trigger)}${q.stop != null ? ', stop ' + fmt(q.stop) : ''}${q.target != null ? ', target ' + fmt(q.target) : ''}${q.vol_x != null ? '. Volume ' + q.vol_x + 'x avg' + (q.state === 'breakout' && !q.vol_ok ? ' (weak, wants 1.5x)' : '') : ''}${q.note ? '. ' + esc(q.note) : ''}`;
+  // Pattern list under a chart. In the order ticket a pattern still below its trigger gets a button that fills entry and stop.
+  function ptList(d, box, buttons) {
+    const wrap = document.createElement('div'); wrap.className = 'pt'; wrap.style.cssText = 'font-size:12px;margin-top:6px';
+    const P = d.patterns || [], C = d.candles || [];
+    if (!P.length && !C.length) wrap.innerHTML = '<div class="mute">No chart pattern detected on the daily candles.</div>';
+    P.forEach(q => {
+      const row = document.createElement('div'); row.style.marginTop = '5px';
+      row.innerHTML = `<span class="chip ${chipOf(q)}">${esc(q.name)}</span> ${ptText(q)}`;
+      if (buttons && q.bias !== 'bearish' && q.state === 'forming' && q.stop != null) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip mu'; b.style.cssText = 'cursor:pointer;margin-left:6px'; b.textContent = 'Use these levels';
+        b.title = 'Sets entry to the trigger and the stop to the pattern stop. Check them before you buy.';
+        b.onclick = () => { const e = $('#f-entry'), s = $('#f-stop'); if (!e || !s) return; e.value = q.trigger; s.value = q.stop; if ($('#f-type')) $('#f-type').value = 'STOP_ENTRY'; S.qtyManual = false; calc(); };
+        row.appendChild(b);
+      }
+      wrap.appendChild(row);
+    });
+    C.forEach(c => { const row = document.createElement('div'); row.style.marginTop = '5px'; row.innerHTML = `<span class="chip ${c.bias === 'bullish' ? 'ok' : c.bias === 'bearish' ? 'no' : 'mu'}">Candle: ${esc(c.name)}</span> ${esc(c.date)} ${esc(c.note)}`; wrap.appendChild(row); });
+    box.appendChild(wrap);
+  }
+  // One-glance summary in the Screener list.
+  function pattern(tr, d) {
+    const td = tr && tr.querySelector('.ptd'); if (!td) return;
+    const P = d.patterns || [], C = d.candles || [], main = P.find(q => q.bias !== 'bearish' && q.id !== 'vcp'), bear = P.find(q => q.bias === 'bearish');
+    const tip = q => `${q.name} (${q.bias}, ${q.state}). Trigger ${fmt(q.trigger)}${q.stop != null ? ', stop ' + fmt(q.stop) : ''}${q.target != null ? ', target ' + fmt(q.target) : ''}${q.vol_x != null ? '. Volume ' + q.vol_x + 'x avg' : ''}`;
+    const vq = P.find(q => q.id === 'vcp'), lastC = d.bars.length ? d.bars[d.bars.length - 1].c : null, vd = vq && lastC ? (vq.trigger - lastC) / vq.trigger * 100 : 0;
+    let html = vq ? `<div title="${esc(tip(vq))}"><span class="chip ${vq.state === 'breakout' ? 'ok' : 'mu'}" style="border-color:#d946ef">VCP</span> ${vq.contractions.length}T ${esc(vq.contractions.join('>'))}% · pivot ${fmt(vq.trigger)} (${Math.abs(vd).toFixed(1)}% ${vd >= 0 ? 'below' : 'above'})${vq.vol_dry ? ' · vol dry' : ''}</div>` : '';
+    html += main ? `<div title="${esc(tip(main))}"><span class="chip ${chipOf(main)}">${esc(main.name)}</span> ${esc(main.state)}${main.state === 'breakout' && !main.vol_ok ? ' (weak volume)' : ''}</div>` : (vq ? '' : '<div>No pattern</div>');
+    if (bear) html += `<div style="color:var(--bad)" title="${esc(tip(bear))}">Warning: ${esc(bear.name)}${bear.state === 'broken' ? ' broken' : ''}</div>`;
+    const bp = vq || main;
+    if (bp && bp.state === 'forming' && bp.stop != null && bp.target != null && d.symbol) html += `<div><button type="button" class="sm xa" data-s="${esc(d.symbol)}" data-b="${bp.trigger}" data-st="${bp.stop}" data-t="${bp.target}" data-m="Swing" title="Auto: buy when the price reaches the ${esc(bp.name)} trigger ${fmt(bp.trigger)}, stop ${fmt(bp.stop)}, sell at the target ${fmt(bp.target)}">Auto ${esc(bp.name)}</button><div class="xm mute" style="font-size:11px;white-space:normal"></div></div>`;
+    C.slice(-2).forEach(c => { html += `<div style="color:var(${c.bias === 'bullish' ? '--good' : c.bias === 'bearish' ? '--bad' : '--mute'})" title="${esc(c.date + ' ' + c.note)}">${/gap|reversal|range/i.test(c.name) ? '' : 'Candle: '}${esc(c.name)}</div>`; });
+    td.className = 'ptd'; td.innerHTML = html;
+    if (tr.classList.contains('pick')) { tr.dataset.vd = vq ? String(vd) : '';
+      if (S.capF === 'VCP') { tr.hidden = !vq; const tb = tr.parentNode, done = tb.querySelectorAll('tr.pick:not([data-vd])').length, tot = tb.querySelectorAll('tr.pick').length;
+        [...tb.querySelectorAll('tr.pick[data-vd]:not([data-vd=""])')].sort((x, y) => Math.abs(+x.dataset.vd) - Math.abs(+y.dataset.vd)).forEach(r => tb.insertBefore(r, tb.firstChild));
+        const m = document.getElementById('vcpn'); if (m) m.textContent = done ? 'Checking charts: ' + (tot - done) + '/' + tot : 'VCP stocks nearest to the pivot first: ' + tb.querySelectorAll('tr.pick:not([hidden])').length; } }
+  }
+
+  function open(p) {
+    data(p.symbol).then(d => {
+      const ov = document.createElement('div'); ov.className = 'chov';
+      ov.innerHTML = `<div class="chbox" role="dialog" aria-modal="true" aria-label="${esc(p.symbol)} chart"><div class="hd">${esc(p.symbol)}<span>Daily candles, last ${d.bars.length} sessions: green = close above open, red = close below. Legend on the chart. Esc to close.</span></div><canvas></canvas><div class="rd"></div></div>`;
+      document.body.appendChild(ov);
+      const close = () => { ov.remove(); document.removeEventListener('keydown', key); }, key = e => { if (e.key === 'Escape') close(); };
+      ov.onclick = e => { if (e.target === ov) close(); }; document.addEventListener('keydown', key);
+      big(ov.querySelector('canvas'), d, p, ov.querySelector('.rd'), Math.min(880, window.innerWidth - 60), 420);
+      ptList(d, ov.querySelector('.chbox'), false);
+    }).catch(() => {});
+  }
+
+  // Screener list: a small chart beside each stock, two requests at a time.
+  function list() {
+    const jobs = [...document.querySelectorAll('canvas.spk[data-i]')]; let k = 0;
+    jobs.forEach(cv => { const p = S.picks.picks[+cv.dataset.i]; cv.onclick = e => { e.stopPropagation(); open(p); }; cv.onkeydown = e => e.stopPropagation(); });
+    const next = () => { if (k >= jobs.length) return; const cv = jobs[k++], p = S.picks.picks[+cv.dataset.i];
+      data(p.symbol).then(d => { spark(cv, d, p); pattern(cv.closest('tr'), d); }).catch(e => { const td = cv.parentNode; if (td) { td.textContent = 'n/a'; td.title = e.message || 'no chart'; td.className = 'chtd mute'; } }).then(next); };
+    next(); next();
+  }
+
+  // Order ticket: a larger chart of the selected stock.
+  function ticket(p) {
+    const box = document.getElementById('tk-chart'); if (!box) return;
+    data(p.symbol).then(d => {
+      if (!document.getElementById('tk-chart') || document.getElementById('tk-chart') !== box) return;
+      box.innerHTML = '<canvas></canvas><div class="rd"></div>';
+      const w = Math.max(280, Math.min(640, box.clientWidth || 480));
+      big(box.querySelector('canvas'), d, p, box.querySelector('.rd'), w, 260);
+      ptList(d, box, true);
+    }).catch(e => { box.innerHTML = `<div class="mute" style="font-size:12px;margin-bottom:8px">Chart unavailable: ${esc(e.message || '')}</div>`; });
+  }
+  return {list, ticket, open, data, spark, pattern};
+})();
+
+function fnoCharts(root, map) {
+  const jobs = [...root.querySelectorAll('canvas.spk[data-fs]')]; let k = 0;
+  jobs.forEach(cv => { const p = map[cv.dataset.fs]; cv.onclick = e => { e.stopPropagation(); chart.open(p); }; });
+  const next = () => { if (k >= jobs.length) return; const cv = jobs[k++], p = map[cv.dataset.fs];
+    chart.data(p.symbol).then(d => { chart.spark(cv, d, p); chart.pattern(cv.closest('tr'), d); })
+      .catch(e => { const td = cv.parentNode; if (td) { td.textContent = 'n/a'; td.title = e.message || 'no chart'; td.className = 'chtd mute'; } }).then(next); };
+  next(); next();
+}
+const fnoCells = sym => `<td class="chtd"><canvas class="spk" data-fs="${esc(sym)}" role="img" aria-label="${esc(sym)} six month chart" title="Click to enlarge"></canvas></td><td class="ptd mute" style="font-size:12px;min-width:150px;white-space:normal">-</td>`;
+const fnoMap = a => { const m = {}; a.forEach(r => { m[r.symbol] = {symbol: r.symbol, entry: r.entry, stop: r.stop, t1: r.t1, t2: r.t2}; }); return m; };
+async function fnoMerge() {
+  let d = null;
+  try { d = await api('/api/fnoscan'); } catch (e) { return; }
+  const card = $('#fnocard'); if (!card) return;
+  const all = {};
+  [...d.fno_pass, ...d.fno_fail, ...d.metals].forEach(r => { all[r.symbol] = r; });
+  document.querySelectorAll('td.fnos').forEach(td => {
+    const r = all[td.dataset.sym];
+    td.innerHTML = r ? `<span class="chip ${r.pass ? 'ok' : 'wn'}" title="F&O/metal scan as of ${esc(d.asof)}">${r.pass ? 'Pass' : 'Fail'} (RS ${r.rs ?? 'n/a'})</span>` : '<span class="mute">-</span>';
+  });
+  const onlyFno = S.capF === 'F&O', fnoSet = new Set(Object.keys(all));
+  if (onlyFno) document.querySelectorAll('tr.pick').forEach(tr => { const s = tr.querySelector('td.fnos'); tr.hidden = !(s && fnoSet.has(s.dataset.sym)); });
+  const have = new Set(S.picks.picks.map(p => p.symbol));
+  const cand = d.fno_pass.filter(r => !have.has(r.symbol)).slice(0, onlyFno ? 80 : 10);
+  if (!cand.length) return;
+  card.innerHTML = `<div style="margin:10px 0"><b>F&amp;O scan candidates not on your list</b> <span class="mute" style="font-size:12px">data to ${esc(d.asof)}${d.pick ? ' &middot; top pick ' + esc(d.pick.symbol) : ''}</span>
+    <div style="display:flex;gap:6px;align-items:center;margin:6px 0">Cap bucket for adds: <select id="fno-cap">${['Large','Mid','Small'].map(c => `<option>${c}</option>`).join('')}</select><span id="fno-msg" class="mute" style="font-size:12px"></span></div>
+    <div class="scroll"><table><thead><tr><th>Symbol</th><th>F&amp;O on</th><th>Chart</th><th>Formation</th><th class="num">RS</th><th class="num">Close</th><th class="num">% vs 52W high</th><th></th></tr></thead><tbody>${cand.map(r => `<tr><td><b>${esc(r.symbol)}</b></td><td>${esc(r.ex || 'NSE')}</td>${fnoCells(r.symbol)}<td class="num">${r.rs}</td><td class="num">${fmt(r.close)}</td><td class="num">${r.off_high_pct}</td><td><button type="button" class="sm fno-add" data-s="${esc(r.symbol)}">Add &amp; auto-check</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  fnoCharts(card, fnoMap(cand));
+  card.querySelectorAll('.fno-add').forEach(b => b.onclick = async e => {
+    e.stopPropagation(); b.disabled = true; $('#fno-msg').textContent = 'Checking ' + b.dataset.s + '...';
+    try { await api('/api/picks/queue', {symbol: b.dataset.s, cap: $('#fno-cap').value, ipo: false, fno_auto: true}); S.picks = null; await pageScreener(); }
+    catch (err) { b.disabled = false; $('#fno-msg').textContent = err.message; }
+  });
+}
+
+async function intraGet() {
+  if (S.intraAt && Date.now() - S.intraAt < 60000 && S.intra) return S.intra;
+  const d = await api('/api/intraday'); S.intra = d; S.intraAt = Date.now(); return d;
+}
+const pat5Btn = (r, q) => (q.bias !== 'bearish' && q.state === 'forming' && q.stop != null && q.target != null) ? ` <button type="button" class="sm xa" data-s="${esc(r.symbol)}" data-b="${q.trigger}" data-st="${q.stop}" data-t="${q.target}" data-m="Intraday" title="Auto: buy at the pattern trigger, stop at the pattern stop, sell at the measured target">Auto</button><div class="xm mute" style="font-size:11px"></div>` : '';
+const pat5Html = (r, short) => (r.pat5 || []).slice(0, short ? 1 : 3).map(q => `<div style="font-size:11px" title="${esc(q.name + ' (' + q.bias + ', ' + q.state + '): trigger ' + q.trigger + (q.stop != null ? ', stop ' + q.stop : '') + (q.target != null ? ', target ' + q.target : '') + (q.vol_x != null ? ', volume ' + q.vol_x + 'x' : ''))}"><span class="chip ${q.bias === 'bearish' ? 'no' : q.state === 'breakout' ? 'ok' : 'mu'}">5m ${esc(q.name)}</span> ${esc(q.state)} @ ${q.trigger}${pat5Btn(r, q)}</div>`).join('');
+const intraChip = s => ({Long: 'ok', Watch: 'wn', Wait: 'mu', Avoid: 'no', Short: 'no', 'Watch short': 'wn'})[s] || 'mu';
+async function intraMerge() {
+  let d = null;
+  try { d = await intraGet(); } catch (e) { document.querySelectorAll('td.intr').forEach(td => { td.innerHTML = '<span class="mute" title="' + esc(e.message) + '">n/a</span>'; }); return; }
+  const m = {}; d.rows.forEach(r => { m[r.symbol] = r; });
+  const stale = d.rows.some(r => r.stale);
+  document.querySelectorAll('td.intr').forEach(td => {
+    const r = m[td.dataset.sym];
+    td.innerHTML = r ? `<span class="chip ${intraChip(r.signal)}" title="${esc(r.reason || '')}${stale ? ' (market closed: last session)' : ''}">${esc(r.signal)}${stale ? '*' : ''}</span>${r.signal === 'Long' || r.signal === 'Watch' ? `<div class="mute" style="font-size:11px">E ${r.entry ?? '-'} S ${r.stop ?? '-'}</div>` : ''}${r.short_signal ? `<div style="font-size:11px" title="${esc(r.short_reason || '')}"><span class="chip ${intraChip(r.short_signal)}">${esc(r.short_signal)}</span> E ${r.s_entry ?? '-'} S ${r.s_stop ?? '-'} T ${r.s_t1 ?? '-'}</div>` : ''}${pat5Html(r, true)}` : '<span class="mute">-</span>';
+  });
+  if (S.capF === 'Intraday') document.querySelectorAll('tr.pick').forEach(tr => { const r = m[(tr.querySelector('td.intr') || {dataset: {}}).dataset.sym]; tr.hidden = !(r && (r.signal === 'Long' || r.signal === 'Watch')); });
+  if (S.capF === 'Long' || S.capF === 'Short') document.querySelectorAll('tr.pick').forEach(tr => { const r = m[(tr.querySelector('td.intr') || {dataset: {}}).dataset.sym]; tr.hidden = !(r && (S.capF === 'Long' ? r.signal === 'Long' : r.short_signal === 'Short')); });
+}
+async function setupsCard(box) {
+  let d = null;
+  try { d = await intraGet(); } catch (e) { box.innerHTML = ''; return; }
+  const hot = d.rows.filter(r => r.signal === 'Long' || r.short_signal === 'Short' || (r.pat5 || []).length).slice(0, 14);
+  box.innerHTML = `<div class="card"><h2>Setups now: Long, Short and 5-minute patterns <a href="#/screener" style="float:right;font-size:13px">Open Screener</a></h2>
+    ${hot.length ? `<div class="scroll"><table><thead><tr><th>Symbol</th><th>Long</th><th>Short</th><th>5-minute patterns</th><th class="num">Live</th></tr></thead><tbody>${hot.map(r => `<tr><td><b>${esc(r.symbol)}</b></td><td>${r.signal === 'Long' ? `<span class="chip ok">Long</span> E ${r.entry} S ${r.stop}` : `<span class="chip ${intraChip(r.signal)}">${esc(r.signal)}</span>`}</td><td>${r.short_signal ? `<span class="chip ${intraChip(r.short_signal)}">${esc(r.short_signal)}</span> E ${r.s_entry} S ${r.s_stop}` : '<span class="mute">-</span>'}</td><td>${pat5Html(r, false) || '<span class="mute">-</span>'}</td><td class="num">${r.last ?? '-'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mute">No Long, Short or 5-minute pattern setups in the scan right now.</div>'}
+    <p class="mute" style="margin:6px 0 0;font-size:12px">Information only. Auto-trade arms Long signals; Short and pattern setups send no orders.</p></div>`;
+}
+async function intraCard(box) {
+  let d = null;
+  try { d = await intraGet(); } catch (e) { box.innerHTML = ''; return; }
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  const hot = d.rows.filter(r => r.signal === 'Long' || r.signal === 'Watch');
+  const stale = d.rows.some(r => r.stale);
+  box.innerHTML = `<div class="card"><h2>Intraday signals <span class="mute" style="font-weight:400">${esc(d.rows.length ? 'session ' + d.rows[0].date : '')}</span> <a href="#/intraday" style="float:right;font-size:13px">Open Intraday</a></h2>
+    ${stale ? '<div class="notice n-warn">Market is closed or the feed is old: last session, not live.</div>' : ''}
+    ${hot.length ? `<div class="scroll"><table><thead><tr><th>Symbol</th><th>Signal</th><th class="num">Live</th><th class="num">vs VWAP</th><th class="num">RVol</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">T1</th><th>Daily trend</th><th>Trade</th></tr></thead><tbody>${hot.map(r => `<tr><td><b>${esc(r.symbol)}</b></td><td><span class="chip ${intraChip(r.signal)}">${esc(r.signal)}</span></td><td class="num">${n(r.last)}</td><td class="num">${r.vwap ? (((r.last / r.vwap) - 1) * 100).toFixed(2) + '%' : '-'}</td><td class="num">${r.rvol ?? '-'}</td><td class="num">${n(r.entry)}</td><td class="num">${n(r.stop)}</td><td class="num">${n(r.t1)}</td><td>${r.daily_pass ? `<span class="chip ok">Pass (RS ${r.rs})</span>` : '<span class="mute">-</span>'}</td><td>${tradeBtns(r.symbol, r.entry, r.stop, r.t1, 'Intraday')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mute">No Long or Watch signals right now.</div>'}
+    <p class="mute" style="margin-bottom:0;font-size:12px">Read only. Intraday rules are separate from the Minervini trend template.</p></div>`;
+}
+
+async function pageScreener() {
+  $('#page').innerHTML = '<div class="card empty">Loading screener...</div>';
+  try { if (!S.picks || S.want) S.picks = await api('/api/picks'); } catch (e) { return $('#page').innerHTML = `<div class="notice n-bad">${esc(e.message)}</div>`; }
+  if (S.want) {
+    const i = S.picks.picks.findIndex(x => x.symbol === S.want.sym);
+    if (i >= 0) { S.sel = i; S.qtyManual = false; S.planWant = S.want.plan; }
+    S.want = null;
+  }
+  try { S.fo = await api('/api/bsefo'); } catch (e) { S.fo = null; }
+  try { S.hc = await api('/api/margin/haircuts?symbols=' + encodeURIComponent(S.picks.picks.map(p => p.symbol).join(','))); } catch (e) { S.hc = null; }
+  const stale = S.picks.asof !== todayIST();
+  S.picks.picks.forEach(p => { if (p.scrip_code) S.codes[p.symbol] = p.scrip_code; });
+  $('#page').innerHTML = `
+    ${stale ? `<div class="notice n-warn"><b>Levels are from the ${esc(S.picks.asof)} close.</b> Check the live price and re-run your screen before trading. Entry and stop below are editable in the ticket.</div>` : ''}
+    <div class="split">
+      <div class="card"><h2>Minervini screener <span class="mute" style="font-weight:400">as of ${esc(S.picks.asof)}</span> <button id="rfr" class="chip mu" style="cursor:pointer;float:right" title="Recompute moving averages, 52w range and ATR from 5paisa daily candles. Entry, stop and targets are not changed.">Refresh data</button><button id="rfl" class="chip ok" style="cursor:pointer;float:right;margin-right:6px" title="Use today's live price as the latest candle, then rebuild entry, stop and targets for every pick.">Re-plan on live prices</button></h2>
+        <div id="addbox" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 8px"><input id="ad-sym" placeholder="Add stock, e.g. KRISHANA" style="max-width:190px;text-transform:uppercase" aria-label="Symbol to add"><select id="ad-cap" aria-label="Cap bucket">${['Small','Micro','Nano','Mid','Large'].map(c => `<option>${c}</option>`).join('')}</select><label style="font-weight:400;display:flex;gap:4px;align-items:center"><input id="ad-ipo" type="checkbox" style="width:auto"> IPO</label><button id="ad-go" class="chip mu" style="cursor:pointer">Add &amp; auto-check</button><span id="ad-msg" class="mute" style="font-size:12px"></span></div>
+        <div class="mute" style="font-size:12px;margin:2px 0 6px" title="Row charts, 6 months of daily data. Click a chart to enlarge it (candles, volume, 50/150/200DMA, pattern lines).">Row charts: <b style="color:var(--good)">line</b> = daily close (green if up over 6 months, red if down), <span style="color:var(--mute)">grey</span> = 50DMA, dashed <span style="color:var(--good)">T1</span> / <span style="color:var(--accent)">Entry</span> / <span style="color:var(--bad)">Stop</span>, <span style="color:#0ea5b7">teal</span> = pattern. Click a chart to enlarge.</div>
+        <div id="capf" style="margin:6px 0 8px">${['All','IPO','F&O','Intraday','Long','Short','VCP'].map(c => `<button class="chip ${(S.capF||'All') === c ? 'ok' : 'mu'}" data-cap="${c}" style="cursor:pointer;margin-right:4px">${c}</button>`).join('')}<span id="vcpn" class="mute" style="font-size:12px;margin-left:6px"></span></div>
+        <div id="mcapf" style="margin:0 0 8px"><span class="mute" style="font-size:12px;margin-right:6px">Market cap:</span>${['Large','Mid','Small','Micro','Nano'].map(c => { const n = S.picks.picks.filter(p => p.cap === c).length; return `<button class="chip ${S.capF === c ? 'ok' : 'mu'}" data-mcap="${c}" style="cursor:pointer;margin-right:4px" title="Show only ${c} cap stocks. Click again to show all.">${c} (${n})</button>`; }).join('')}</div>
+        <div class="scroll"><table><thead><tr><th>Symbol</th><th>Trade</th><th>Chart</th><th>Pattern</th><th>Mode</th><th>Note</th><th class="num">Close</th><th class="num">Live</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">R:R T2</th><th>Intraday</th><th>BSE F&amp;O</th><th class="num" title="Share of the value cut when pledged as margin">Haircut</th><th>F&amp;O scan</th><th>Template</th></tr></thead>
+        <tbody>${S.picks.picks.map((p, i) => { const c = checks(p), n = c.filter(x => x[1]).length;
+          const capOk = S.capF === 'VCP' ? false : !S.capF || S.capF === 'All' || S.capF === 'F&O' || S.capF === 'Intraday' || S.capF === 'Long' || S.capF === 'Short' || (S.capF === 'IPO' ? p.ipo : p.cap === S.capF);
+          return `<tr class="pick ${S.sel === i ? 'sel' : ''}" data-i="${i}" data-cap="${esc(p.cap || '')}" tabindex="0" ${capOk ? '' : 'hidden'}>
+            <td><b>${esc(p.symbol)}</b>${p.cap ? ' <span class="chip mu" style="font-size:11px" title="Market-cap bucket">' + esc(p.cap) + '</span>' : ''}${p.ipo ? ' <span class="chip ok" style="font-size:11px">IPO</span>' : ''}<div class="mute">${esc(p.name)}</div></td><td class="qtd"><button type="button" class="sm qb" data-q="buy" data-s="${esc(p.symbol)}" style="color:var(--good)">Buy</button> <button type="button" class="sm qb" data-q="sell" data-s="${esc(p.symbol)}" style="color:var(--bad)">Sell</button>${p.entry && p.stop && p.t1 ? ` <button type="button" class="sm xa" data-s="${esc(p.symbol)}" data-b="${p.entry}" data-st="${p.stop}" data-t="${p.t1}" data-m="${esc(p.mode || 'Swing')}" title="Auto: buy when the price reaches Entry, stop at Stop, sell at T1">Auto</button>` : ''}<div class="qm xm mute" style="font-size:11px;max-width:170px"></div></td><td class="chtd"><canvas class="spk" data-i="${i}" role="img" aria-label="${esc(p.symbol)} six month chart" title="Click to enlarge"></canvas></td><td class="ptd mute" style="font-size:12px;min-width:150px;white-space:normal">-</td><td><span class="chip ${p.mode==='Swing'?'mu':'wn'}">${esc(p.mode)}</span></td><td class="mute" style="font-size:12px;min-width:180px;max-width:240px;white-space:normal">${esc(p.pattern || '')}</td>
+            <td class="num">${fmt(p.close)}</td><td class="num"><b data-ltp="${esc(p.symbol)}">-</b><div style="font-size:11px" data-chg="${esc(p.symbol)}"></div><div class="mute" style="font-size:11px" data-vs="${esc(p.symbol)}" data-entry="${p.entry}"></div></td><td class="num">${fmt(p.entry)}</td><td class="num">${fmt(p.stop)}</td><td class="num">${p.rr2}</td><td class="fo" style="font-size:12px;white-space:normal;min-width:110px">${foCell(p.symbol)}</td><td class="num">${hcCell(p.symbol)}</td>
+            <td class="intr" data-sym="${esc(p.symbol)}" style="font-size:12px"><span class="mute">-</span></td>
+            <td class="fnos" data-sym="${esc(p.symbol)}" style="font-size:12px"><span class="mute">-</span></td>
+            <td><span class="chip ${n === c.length && p.rs_rating && p.rs_rating.value >= 70 ? 'ok' : 'wn'}" title="${p.rs_rating ? 'Approximate RS rating ' + p.rs_rating.value + ' as of ' + esc(p.rs_rating.asof) : 'No RS rating saved yet'}">${n}/${c.length} ${p.rs_rating ? '(RS ' + p.rs_rating.value + (p.rs_rating.value >= 70 ? ' ✓' : ' ✗') + ')' : '(RS n/a)'}</span></td></tr>`; }).join('')}</tbody></table></div>
+        ${(S.picks.pending || []).length || (S.picks.rejected || []).length ? `<div class="mute" style="font-size:12px;margin:8px 0">${(S.picks.pending || []).map(x => `<div>⏳ <b>${esc(x.symbol)}</b> waiting to be checked${x.error ? ': ' + esc(x.error) : ''}</div>`).join('')}${(S.picks.rejected || []).map(x => `<div>✗ <b>${esc(x.symbol)}</b> did not qualify on ${esc(x.asof)}: ${esc(x.failed.join(', '))}</div>`).join('')}</div>` : ''}
+        <div id="fnocard"></div>
+        <div id="fnoscan"></div>
+        <p class="mute" style="margin-bottom:0">Select a row to open the order ticket. Edit <code>picks.json</code> to change the list.</p>
+      </div>
+      <div id="ticket"></div>
+    </div>`;
+  document.querySelectorAll('#capf button').forEach(b => { b.onclick = () => { S.capF = b.dataset.cap; pageScreener(); }; });
+  document.querySelectorAll('#mcapf button').forEach(b => { b.onclick = () => { S.capF = S.capF === b.dataset.mcap ? 'All' : b.dataset.mcap; pageScreener(); }; });
+  $('#ad-go').onclick = async () => {
+    const sym = $('#ad-sym').value.trim().toUpperCase(); if (!sym) return;
+    const b = $('#ad-go'); b.disabled = true; $('#ad-msg').textContent = 'Checking...';
+    try {
+      const r = await api('/api/picks/queue', {symbol: sym, cap: $('#ad-cap').value, ipo: $('#ad-ipo').checked}), x = (r.results || []).find(y => y.symbol === sym) || {};
+      const msg = x.qualified ? sym + ' qualified and was added with levels.' : x.qualified === false ? sym + ' did not qualify: ' + x.failed.join(', ') : sym + ' is queued' + (x.error ? ': ' + x.error : '.');
+      S.picks = null; await pageScreener();
+      $('#ad-msg').textContent = msg;
+    } catch (e) { b.disabled = false; $('#ad-msg').textContent = e.message; }
+  };
+  $('#rfr').onclick = async () => {
+    const b = $('#rfr'); b.disabled = true; b.textContent = 'Refreshing...';
+    try {
+      const r = await api('/api/picks/refresh', {}), bad = Object.keys(r.errors || {});
+      S.picks = null; await pageScreener();
+      const n = $('#page').firstElementChild;
+      if (n) n.insertAdjacentHTML('beforebegin', `<div class="notice ${bad.length ? 'n-warn' : 'n-warn'}">Refreshed ${r.updated.length} pick(s) from 5paisa candles. Levels unchanged.${bad.length ? ' Failed: ' + esc(bad.map(k => k + ' (' + r.errors[k] + ')').join('; ')) : ''}</div>`);
+    } catch (e) { b.disabled = false; b.textContent = 'Refresh data'; alert('Refresh failed: ' + e.message); }
+  };
+  $('#rfl').onclick = async () => {
+    if (!confirm('Rebuild entry, stop and targets for ALL picks from the live price? Any levels you edited by hand will be replaced.')) return;
+    const b = $('#rfl'); b.disabled = true; b.textContent = 'Re-planning...';
+    try {
+      const r = await api('/api/picks/refresh', {live: true, replan: true}), bad = Object.keys(r.errors || {});
+      S.picks = null; await pageScreener();
+      const n = $('#page').firstElementChild;
+      if (n) n.insertAdjacentHTML('beforebegin', `<div class="notice n-warn">Re-planned ${r.updated.length} pick(s) on live prices at ${new Date().toLocaleTimeString('en-IN')}.${bad.length ? ' Not updated: ' + esc(bad.map(k => k + ' (' + r.errors[k] + ')').join('; ')) : ''}</div>`);
+    } catch (e) { b.disabled = false; b.textContent = 'Re-plan on live prices'; alert('Re-plan failed: ' + e.message); }
+  };
+  document.querySelectorAll('tr.pick').forEach(tr => {
+    const open = () => { S.sel = +tr.dataset.i; S.qtyManual = false; pageScreener(); };
+    tr.onclick = open; tr.onkeydown = e => { if (e.key === 'Enter') open(); };
+  });
+  renderTicket();
+  startQuotes();
+  fnoMerge();
+  if (S.capF === 'F&O' && $('#fnoscan')) fnoScanInto($('#fnoscan'));
+  intraMerge();
+  mergeAll();
+  document.querySelectorAll('.qb').forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    const td = b.closest('td'), m = td.querySelector('.qm'), bs = td.querySelectorAll('button');
+    bs.forEach(x => x.disabled = true); m.style.color = ''; m.textContent = (b.dataset.q === 'buy' ? 'Buying' : 'Selling') + '...';
+    try {
+      const d = await api('/api/quick/' + b.dataset.q, {symbol: b.dataset.s});
+      m.style.color = 'var(--good)'; m.textContent = (d.message || 'Done') + (d.qty ? ` (${d.qty} sh, limit ${fmt(d.limit)})` : '');
+    } catch (err) { m.style.color = 'var(--bad)'; m.textContent = err.message; }
+    bs.forEach(x => x.disabled = false);
+  });
+  chart.list();
+}
+
+function renderTicket() {
+  const box = $('#ticket');
+  if (S.sel === null) return box.innerHTML = '<div class="card empty">Select a stock to build the trade.</div>';
+  const p = S.picks.picks[S.sel], lim = S.session.limits;
+  box.innerHTML = `<div class="card">
+    <h2>Order ticket: ${esc(p.symbol)}</h2>
+    <p class="mute" style="margin-top:0">${esc(p.pattern)}. ${esc(p.note)}</p>
+    <div id="tk-chart"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${checks(p).map(c => `<span class="chip ${c[1] ? 'ok' : 'wn'}">${c[1] ? '✓' : '✗'} ${esc(c[0])}</span>`).join('')}<span class="chip ${p.rs && p.rs.vs500_12m_pp > 0 ? 'ok' : ''}" title="Return vs Nifty 500. This is not the 1-99 RS percentile rating.">RS vs Nifty 500 (12m): ${p.rs ? '+' + p.rs.vs500_12m_pp + ' pts' : 'n/a'}</span></div>
+    ${p.plans ? `<div style="margin-bottom:10px"><label for="f-plan">Plan</label><select id="f-plan">${Object.keys(p.plans).map(k => `<option value="${k}">${esc(p.plans[k].label)}</option>`).join('')}</select></div>` : ''}
+    <div class="grid g2">
+      <div><label for="f-mode">Product</label><select id="f-mode"><option value="Swing">Swing (delivery)</option><option value="Intraday">Intraday</option></select></div>
+      <div><label for="f-type">Entry order</label><select id="f-type"><option value="STOP_ENTRY">Breakout (buy above trigger)</option><option value="LIMIT">Limit</option><option value="MARKET">Market</option></select></div>
+      <div><label for="f-entry">Entry / trigger</label><input id="f-entry" type="number" step="0.05" value="${p.entry}"></div>
+      <div><label for="f-stop">Stop-loss</label><input id="f-stop" type="number" step="0.05" value="${p.stop}"></div>
+      <div><label for="f-cap">Capital (Rs)</label><input id="f-cap" type="number" step="1000" value="100000"></div>
+      <div><label for="f-risk">Risk per trade (%)</label><input id="f-risk" type="number" step="0.25" value="1" max="${lim.max_risk_pct}"><label style="font-weight:400;display:flex;gap:6px;align-items:center;margin-top:4px"><input id="f-auto" type="checkbox" checked style="width:auto"> Auto risk</label><div class="mute" id="rk-note" style="font-size:11px"></div></div>
+      <div><label for="f-qty">Quantity</label><input id="f-qty" type="number" step="1" min="1"></div>
+      <div><label for="f-scrip">Scrip code (optional)</label><input id="f-scrip" inputmode="numeric" placeholder="auto" value="${p.scrip_code || ''}"></div>
+      <div><label for="f-tt">Trailing stop</label><select id="f-tt"><option value="">Off (fixed stop)</option><option value="PCT">Trail by %</option><option value="AMT">Trail by Rs</option></select></div>
+      <div><label for="f-tv">Trail distance</label><input id="f-tv" type="number" step="0.05" min="0" placeholder="e.g. 3"></div>
+    </div>
+    <div class="tr" style="margin-top:12px"><span class="mute">Live price</span><b><span data-ltp="${esc(p.symbol)}">-</span> <span style="font-size:12px" data-chg="${esc(p.symbol)}"></span></b></div>
+    <div id="sum" style="margin:14px 0"></div>
+    <div id="msg"></div>
+    <button class="primary" id="review" style="width:100%">Buy</button>
+  </div>`;
+  $('#f-mode').value = p.mode; $('#f-type').value = p.order_type || 'STOP_ENTRY';
+  ['f-mode','f-type','f-entry','f-stop','f-cap','f-risk','f-tt','f-tv'].forEach(id => $('#' + id).oninput = () => { calc(); });
+  $('#f-qty').oninput = () => { S.qtyManual = true; calc(); };
+  $('#f-risk').oninput = () => { $('#f-auto').checked = false; calc(); };
+  $('#f-auto').onchange = () => { S.qtyManual = false; calc(); };
+  autoCapital();
+  if ($('#f-plan')) $('#f-plan').onchange = () => { const q = p.plans[$('#f-plan').value]; $('#f-entry').value = q.entry; $('#f-stop').value = q.stop; $('#f-type').value = q.order_type; S.qtyManual = false; calc(); };
+  $('#review').onclick = review;
+  if (S.planWant && $('#f-plan') && p.plans && p.plans[S.planWant]) { $('#f-plan').value = S.planWant; $('#f-plan').onchange(); }
+  S.planWant = null;
+  calc();
+  chart.ticket(p);
+}
+
+function form() {
+  const g = id => $('#' + id).value;
+  return {mode: g('f-mode'), order_type: g('f-type'), entry: +g('f-entry'), stop: +g('f-stop'), capital: +g('f-cap'), riskPct: +g('f-risk'), qty: Math.floor(+g('f-qty')), scrip_code: g('f-scrip').trim(), trail_type: g('f-tt'), trail: g('f-tv')};
+}
+
+// Risk per trade is set from the setup: 1% base, halved for micro/nano caps (thin trading) and when the
+// stop is tighter than one ATR (normal noise can hit it). Never above the server's MAX_RISK_PCT.
+function autoRisk(p, rps) {
+  let pct = 1, why = ['1% base risk'];
+  if (p.cap === 'Micro' || p.cap === 'Nano') { pct = 0.5; why = [p.cap + '-cap, thin trading: half risk']; }
+  if (p.atr && rps < p.atr) { pct = Math.min(pct, 0.5); why.push('stop is tighter than 1 ATR (' + fmt(p.atr) + ')'); }
+  pct = Math.min(pct, S.session.limits.max_risk_pct);
+  return {pct, why: why.join('; ')};
+}
+
+// Capital from your available 5paisa margin when the broker reports one; otherwise the box keeps its value.
+async function autoCapital() {
+  if (S.margin === undefined) {
+    S.margin = null;
+    try {
+      const d = await api('/api/portfolio'), f = (d.funds || [])[0] || {};
+      for (const k of Object.keys(f)) if (/^(net)?available ?margin$/i.test(k) && +f[k] > 0) { S.margin = +f[k]; break; }
+    } catch (e) {}
+  }
+  const el = $('#f-cap');
+  if (el && S.margin && !S.capManual) { el.value = Math.floor(S.margin); el.title = 'Auto: available margin from 5paisa'; S.qtyManual = false; calc(); }
+  if (el) el.oninput = () => { S.capManual = true; calc(); };
+}
+
+function calc() {
+  const f = form(), p0 = S.picks.picks[S.sel], p = ($('#f-plan') && p0.plans && p0.plans[$('#f-plan').value]) || p0, rps = f.entry - f.stop;
+  if ($('#f-auto') && $('#f-auto').checked && rps > 0) { const a = autoRisk(p0, rps); $('#f-risk').value = a.pct; $('#rk-note').textContent = a.why; f.riskPct = a.pct; }
+  else if ($('#rk-note')) $('#rk-note').textContent = '';
+  if (!S.qtyManual) { $('#f-qty').value = rps > 0 ? Math.max(0, Math.floor(f.capital * f.riskPct / 100 / rps)) : ''; }
+  f.qty = Math.floor(+$('#f-qty').value);
+  const risk = rps * f.qty, notional = f.qty * f.entry, riskPct = f.capital ? risk / f.capital * 100 : 0;
+  const buf = S.session.limits.sl_buffer_pct, slLimit = (Math.round(f.stop * (1 - buf / 100) / 0.05) * 0.05);
+  const errs = [];
+  if (!(rps > 0)) errs.push('Stop must be below entry.');
+  if (!(f.qty > 0)) errs.push('Quantity must be at least 1.');
+  if (f.trail_type && !(+f.trail > 0)) errs.push('Enter the trailing distance, or set Trailing stop to Off.');
+  if (riskPct > S.session.limits.max_risk_pct + 1e-9) errs.push(`Risk ${riskPct.toFixed(2)}% exceeds the ${S.session.limits.max_risk_pct}% limit.`);
+  if (notional > S.session.limits.max_order_value) errs.push(`Order value exceeds Rs${fmt(S.session.limits.max_order_value, 0)}.`);
+  const cq = (S.quotes || {})[p0.symbol] || {}, warns = [];
+  if (cq.lcl && f.stop > 0 && f.stop < cq.lcl) warns.push(`Stop ${fmt(f.stop)} is below today's lower circuit ${fmt(cq.lcl)}, so it cannot trigger while the price is inside the band.`);
+  if (cq.ucl && f.entry > cq.ucl) warns.push(`Entry ${fmt(f.entry)} is above today's upper circuit ${fmt(cq.ucl)}, so it cannot fill today.`);
+  $('#sum').innerHTML = `
+    <div class="tr"><span class="mute">Risk if stopped</span><b>Rs ${fmt(risk, 0)} (${riskPct.toFixed(2)}% of capital)</b></div>
+    <div class="tr"><span class="mute">Order value</span><b>Rs ${fmt(notional, 0)}</b></div>
+    <div class="tr"><span class="mute">Stop order</span><b>SL-limit: trigger ${fmt(f.stop)} / limit ${fmt(slLimit)}</b></div>
+    ${f.trail_type && +f.trail > 0 ? `<div class="tr"><span class="mute">Trailing stop</span><b>${f.trail_type === 'PCT' ? fmt(f.trail) + '%' : 'Rs ' + fmt(f.trail)} below the high, only moves up</b></div>` : ''}
+    <div class="tr"><span class="mute">Targets (reference only)</span><b>${fmt(p.t1)} (${(((p.t1 - f.entry) / rps) || 0).toFixed(1)}R) / ${fmt(p.t2)} (${(((p.t2 - f.entry) / rps) || 0).toFixed(1)}R)</b></div>
+    ${warns.map(e => `<div class="notice n-warn" style="margin:8px 0 0">${esc(e)}</div>`).join('')}
+    ${errs.map(e => `<div class="notice n-bad" style="margin:8px 0 0">${esc(e)}</div>`).join('')}`;
+  $('#review').disabled = errs.length > 0;
+  return errs.length === 0;
+}
+
+function review() {
+  if (!calc()) return;
+  const f = form(), p = S.picks.picks[S.sel], live = S.session.mode === 'LIVE', risk = (f.entry - f.stop) * f.qty;
+  if (live && S.session.live_confirm === false) {  // no confirm step: the order goes straight out
+    const btn = $('#review'); if (btn) btn.disabled = true;
+    api('/api/trade', {symbol: p.symbol, mode: f.mode, order_type: f.order_type, qty: f.qty, entry: f.entry, stop: f.stop, capital: f.capital,
+      scrip_code: f.scrip_code, trail_type: f.trail_type, trail: f.trail, confirm: p.symbol})
+      .then(r => showResult(r))
+      .catch(e => { $('#modal').innerHTML = `<div class="modal"><div class="card" role="dialog" aria-modal="true"><h2>Order not placed</h2><div class="notice n-bad">${esc(e.message)}</div><div class="row" style="margin-top:12px"><button class="grow" id="no">Close</button></div></div></div>`; $('#no').onclick = () => $('#modal').innerHTML = ''; })
+      .finally(() => { if (btn) btn.disabled = false; });
+    return;
+  }
+  $('#modal').innerHTML = `<div class="modal"><div class="card" role="dialog" aria-modal="true" aria-label="Confirm order">
+    <h2>Confirm ${esc(S.session.mode)} order</h2>
+    <div class="tr"><span>BUY ${esc(p.symbol)} (${esc(f.mode)})</span><b>${f.qty} sh</b></div>
+    <div class="tr"><span>${esc(f.order_type.replace('_', ' '))}</span><b>${fmt(f.entry)}</b></div>
+    <div class="tr"><span>Stop-loss (placed after fill)</span><b>${fmt(f.stop)}</b></div>
+    ${f.trail_type ? `<div class="tr"><span>Trailing stop</span><b>${f.trail_type === 'PCT' ? fmt(f.trail) + '%' : 'Rs ' + fmt(f.trail)}</b></div>` : ''}
+    <div class="tr"><span>Max loss at stop</span><b>Rs ${fmt(risk, 0)}</b></div>
+    ${S.picks.asof !== todayIST() ? `<div class="notice n-warn" style="margin-top:10px">Pick levels are from ${esc(S.picks.asof)}.</div>` : ''}
+    ${live ? `<div style="margin-top:12px"><label for="cf">Type <b>${esc(p.symbol)}</b> to send a real order</label><input id="cf" autocomplete="off"></div>` : `<div class="notice n-warn" style="margin-top:10px">${S.session.mode === 'DRY-RUN' ? 'Dry run: nothing will be sent to 5paisa.' : 'Mock broker: nothing leaves this computer.'}</div>`}
+    <div id="cerr"></div>
+    <div class="row" style="margin-top:12px"><button class="grow" id="no">Back</button><button class="grow ${live ? 'danger' : 'primary'}" id="go" ${live ? 'disabled' : ''}>Place order</button></div>
+  </div></div>`;
+  $('#no').onclick = () => $('#modal').innerHTML = '';
+  if (live) $('#cf').oninput = () => $('#go').disabled = $('#cf').value.trim().toUpperCase() !== p.symbol;
+  $('#go').onclick = async () => {
+    $('#go').disabled = true;
+    try {
+      const r = await api('/api/trade', {symbol: p.symbol, mode: f.mode, order_type: f.order_type, qty: f.qty, entry: f.entry, stop: f.stop, capital: f.capital,
+        scrip_code: f.scrip_code, trail_type: f.trail_type, trail: f.trail, confirm: live ? $('#cf').value : ''});
+      $('#modal').innerHTML = ''; showResult(r);
+    } catch (e) { $('#cerr').innerHTML = `<div class="notice n-bad" style="margin-top:10px">${esc(e.message)}</div>`; $('#go').disabled = false; }
+  };
+}
+
+function tradeCard(t) {
+  const cls = {ACTIVE_WITH_STOP: 'ok', TRAILING: 'ok', DRY_RUN: 'wn', DRY_TRAIL: 'wn', ENTRY_PLACED: 'wn', NEW: 'mu', STOPPED_OUT: 'mu', TRAIL_STOPPED: 'mu', SESSION_ENDED: 'mu', DRY_STOPPED: 'mu'}[t.status] || 'no';
+  const kind = {STOP: 'Stop-loss', TRAIL: 'Trailing stop'}[t.kind] || '';
+  const trail = t.trail ? `<div class="mute" style="margin-top:6px">Trailing ${t.trail.type === 'PCT' ? fmt(t.trail.value) + '%' : 'Rs ' + fmt(t.trail.value)} below the high. Highest ${fmt(t.trail.high)}, stop now ${fmt(t.params.stop)}.</div>` : '';
+  const stoppable = ['ENTRY_PLACED', 'TRAILING', 'DRY_TRAIL'].includes(t.status);
+  return `<div class="card"><div class="row"><b>${kind ? esc(kind) + ': ' : ''}${esc(t.params.mode)} ${esc(t.params.symbol)} x${t.params.qty}</b><span class="chip ${cls}">${esc(t.status.replace(/_/g, ' '))}</span><span class="mute grow">${esc(t.created.slice(11, 19))} IST</span>
+    ${stoppable ? `<button class="sm" data-stop="${esc(t.id)}">${t.status === 'ENTRY_PLACED' ? 'Stop watching' : 'Stop trailing'}</button>` : ''}</div>${trail}
+    <ul class="steps">${t.steps.map(s => `<li class="${esc(s.level)}">${esc(s.t)}  ${esc(s.msg)}</li>`).join('')}</ul></div>`;
+}
+
+function showResult(t) {
+  $('#msg').innerHTML = `${tradeCard(t)}<a href="#/orders">Track in Orders</a>`;
+  bindStop();
+  if (t.status === 'ENTRY_PLACED') pollTrade();
+}
+function bindStop() {
+  document.querySelectorAll('[data-stop]').forEach(b => b.onclick = async () => { await api('/api/trades/' + b.dataset.stop + '/cancel', {}); });
+}
+function pollTrade() {
+  clearInterval(S.timer);
+  S.timer = setInterval(async () => {
+    try {
+      const {trades} = await api('/api/trades'); const t = trades[0];
+      if (t && $('#msg')) { $('#msg').innerHTML = `${tradeCard(t)}<a href="#/orders">Track in Orders</a>`; bindStop(); if (t.status !== 'ENTRY_PLACED') clearInterval(S.timer); }
+    } catch (e) { clearInterval(S.timer); }
+  }, 2500);
+}
+
+// ------------------------------------------------------------------ generic table for broker rows
+function brokerTable(rows, prefer, extra, live) {
+  if (!rows || !rows.length) return '<div class="empty">None</div>';
+  const keys = Object.keys(rows[0]), low = Object.fromEntries(keys.map(k => [k.toLowerCase(), k]));
+  let cols = prefer.map(k => low[k.toLowerCase()]).filter(Boolean);
+  if (!cols.length) cols = keys.slice(0, 8);
+  return `<div class="scroll"><table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}${extra ? '<th></th>' : ''}</tr></thead><tbody>
+    ${rows.map(r => `<tr>${cols.map(c => `<td${live && c.toLowerCase() === live.col && r[low[live.sym]] && (r[low.exch] || 'N') === 'N' ? ` data-ltp="${esc(r[low[live.sym]])}"` : ''}>${esc(r[c])}</td>`).join('')}${extra ? `<td>${extra(r, low)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+}
+
+// ------------------------------------------------------------------ portfolio
+async function pagePortfolio() {
+  $('#page').innerHTML = '<div class="card empty">Loading portfolio...</div>';
+  try {
+    const d = await api('/api/portfolio'), f = (d.funds && d.funds[0]) || {};
+    const num = k => { const key = Object.keys(f).find(x => x.toLowerCase() === k); return key ? f[key] : null; };
+    $('#page').innerHTML = `
+      ${d.errors ? `<div class="notice n-warn">Some sections failed: ${esc(JSON.stringify(d.errors))}</div>` : ''}
+      <div class="grid g3" style="margin-bottom:16px">
+        <div class="kpi"><span>Available margin</span><b>Rs ${fmt(num('availablemargin') ?? num('netavailablemargin'), 0)}</b></div>
+        <div class="kpi"><span>Ledger balance</span><b>Rs ${fmt(num('ledgerbalance'), 0)}</b></div>
+        <div class="kpi"><span>Holdings / Positions</span><b>${(d.holdings || []).length} / ${(d.positions || []).length}</b></div></div>
+      <div class="card"><h2>Holdings</h2>${brokerTable(d.holdings, ['Symbol', 'Quantity', 'AvgRate', 'CurrentPrice', 'Exch'], (r, low) => exitBtns(r[low.symbol], r[low.quantity], 'Swing', r[low.nsecode], r[low.exch]), {sym: 'symbol', col: 'currentprice'})}</div>
+      <div class="card"><h2>Open positions</h2>${brokerTable(d.positions, ['ScripName', 'NetQty', 'BuyAvgRate', 'SellAvgRate', 'LTP', 'MTOM'], (r, low) => exitBtns(r[low.scripname], r[low.netqty], r[low.orderfor] === 'I' ? 'Intraday' : 'Swing', r[low.scripcode], r[low.exch]), {sym: 'scripname', col: 'ltp'})}</div>
+      <p class="mute">Stop-loss and Trail place a SELL stop for shares you already hold (NSE only). Trailing keeps raising the stop as the price makes new highs and never lowers it. Keep this app running while it trails.</p>`;
+    document.querySelectorAll('[data-exit]').forEach(b => b.onclick = () => exitModal(b.dataset.exit, b.dataset));
+    (d.holdings || []).forEach(h => { if (h.NseCode && h.Exch === 'N') S.codes[h.Symbol] = h.NseCode; });
+    (d.positions || []).forEach(x => { if (x.ScripCode && x.Exch === 'N') S.codes[x.ScripName] = x.ScripCode; });
+    startQuotes();
+  } catch (e) { $('#page').innerHTML = `<div class="notice n-bad">${esc(e.message)}</div>`; }
+}
+
+// ------------------------------------------------------------------ stop-loss / trailing stop on holdings and positions
+function exitBtns(sym, qty, mode, scrip, exch) {
+  if (!sym || !(+qty > 0) || (exch && exch !== 'N')) return '';
+  const a = `data-sym="${esc(sym)}" data-qty="${esc(qty)}" data-mode="${esc(mode)}" data-scrip="${esc(scrip || '')}"`;
+  return `<button class="sm" data-exit="stop" ${a}>Stop-loss</button> <button class="sm" data-exit="trail" ${a}>Trail</button>`;
+}
+
+function exitModal(kind, d) {
+  const live = S.session.mode === 'LIVE' && S.session.live_confirm !== false, trail = kind === 'trail';
+  $('#modal').innerHTML = `<div class="modal"><div class="card" role="dialog" aria-modal="true" aria-label="${trail ? 'Trailing stop' : 'Stop-loss'}">
+    <h2>${trail ? 'Trailing stop' : 'Stop-loss'}: ${esc(d.sym)} (${esc(d.mode)})</h2>
+    <p class="mute" style="margin-top:0">Places a SELL SL-limit order for shares you already hold.${trail ? ' The stop then follows the highest price up and never moves down.' : ''}</p>
+    <div class="grid g2">
+      <div><label for="x-qty">Quantity (you hold ${esc(d.qty)})</label><input id="x-qty" type="number" min="1" max="${esc(d.qty)}" value="${esc(d.qty)}"></div>
+      <div><label for="x-trig">${trail ? 'Initial stop (blank = from live price)' : 'Stop trigger price'}</label><input id="x-trig" type="number" step="0.05"></div>
+      ${trail ? `<div><label for="x-tt">Trail by</label><select id="x-tt"><option value="PCT">Percent</option><option value="AMT">Rupees</option></select></div>
+      <div><label for="x-tv">Distance</label><input id="x-tv" type="number" step="0.05" min="0" placeholder="e.g. 3"></div>` : ''}
+    </div>
+    ${live ? `<div style="margin-top:12px"><label for="xcf">Type <b>${esc(d.sym)}</b> to send a real order</label><input id="xcf" autocomplete="off"></div>` : `<div class="notice n-warn" style="margin-top:10px">${S.session.mode === 'DRY-RUN' ? 'Dry run: nothing will be sent to 5paisa.' : 'Mock broker: nothing leaves this computer.'}</div>`}
+    <div id="xerr"></div>
+    <div class="row" style="margin-top:12px"><button class="grow" id="xno">Back</button><button class="grow ${live ? 'danger' : 'primary'}" id="xgo" ${live ? 'disabled' : ''}>${trail ? 'Start trailing' : 'Place stop-loss'}</button></div>
+  </div></div>`;
+  $('#xno').onclick = () => $('#modal').innerHTML = '';
+  if (live) $('#xcf').oninput = () => $('#xgo').disabled = $('#xcf').value.trim().toUpperCase() !== String(d.sym).toUpperCase();
+  $('#xgo').onclick = async () => {
+    $('#xgo').disabled = true; $('#xerr').innerHTML = '';
+    try {
+      await api(trail ? '/api/trail' : '/api/stop', {symbol: d.sym, mode: d.mode, qty: +$('#x-qty').value, trigger: $('#x-trig').value, scrip_code: d.scrip,
+        trail_type: trail ? $('#x-tt').value : '', trail: trail ? $('#x-tv').value : '', confirm: live ? $('#xcf').value : ''});
+      $('#modal').innerHTML = ''; location.hash = '#/orders'; route();
+    } catch (e) { $('#xerr').innerHTML = `<div class="notice n-bad" style="margin-top:10px">${esc(e.message)}</div>`; $('#xgo').disabled = false; }
+  };
+}
+
+// ------------------------------------------------------------------ orders
+async function pageOrders() {
+  async function load() {
+    if (!$('#page')) return;
+    try {
+      const [{trades}, ob] = await Promise.all([api('/api/trades'), api('/api/orders').catch(e => ({orders: [], err: e.message}))]);
+      $('#page').innerHTML = `
+        <div class="card"><h2>Trades from this session</h2>${trades.length ? trades.map(tradeCard).join('') : '<div class="empty">No trades yet.</div>'}
+          <p class="mute" style="margin-bottom:0">Keep this app running until a breakout entry fills, and while a trailing stop is active: this server places and moves the stop-loss.</p></div>
+        <div class="card"><h2>Broker order book</h2>${ob.err ? `<div class="notice n-warn">${esc(ob.err)}</div>` : ''}
+          ${brokerTable(ob.orders, ['BrokerOrderId', 'ScripCode', 'BuySell', 'Qty', 'TradedQty', 'Rate', 'TriggerRate', 'OrderStatus', 'ExchOrderID'], (r, low) => {
+            const st = String(r[low.orderstatus] || '').toLowerCase(), id = r[low.exchorderid];
+            return (!/execut|cancel|reject/.test(st) && id && !['0', 0].includes(id)) ? `<button class="sm" data-cancel="${esc(id)}">Cancel</button>` : ''; })}</div>`;
+      bindStop();
+      document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+        if (!confirm('Cancel this order at the broker?')) return;
+        try { const r = await api('/api/orders/cancel', {exch_order_id: b.dataset.cancel}); if (!r.ok || r.dry_run) alert(r.message); } catch (e) { alert(e.message); }
+        load();
+      });
+    } catch (e) { clearInterval(S.timer); $('#page').innerHTML = `<div class="notice n-bad">${esc(e.message)}</div>`; }
+  }
+  await load(); S.timer = setInterval(load, 4000);
+}
+
+function foCell(sym) {
+  const f = S.fo && S.fo.symbols && S.fo.symbols[sym];
+  if (!f) return '<span class="mute" title="No BSE futures or options traded for this stock in the latest file">-</span>';
+  const bits = [];
+  if (f.fut) bits.push(`Fut OI ${fmt(f.fut.oi_lots, 0)} lots <span style="color:var(--${f.fut.oi_chg >= 0 ? 'good' : 'bad'})">${f.fut.oi_chg >= 0 ? '+' : ''}${fmt(f.fut.oi_chg / (f.fut.lot || 1), 0)}</span>`);
+  if (f.pcr !== null && f.pcr !== undefined) bits.push('PCR ' + f.pcr);
+  if (f.call_wall) bits.push('Call wall ' + fmt(f.call_wall));
+  return bits.join('<br>') || '<span class="mute">-</span>';
+}
+
+async function pageBseFo() {
+  const sel = S.foSel || (S.foSel = {symbol: 'SENSEX', expiry: ''});
+  $('#page').innerHTML = '<div class="card empty">Loading BSE F&amp;O...</div>';
+  let sum = null, err = '';
+  try { sum = await api('/api/bsefo'); S.fo = sum; } catch (e) { err = e.message; }
+  const idx = sum ? Object.keys(sum.index_expiries).sort() : [];
+  let ch = null, cerr = '';
+  if (sum) {
+    if (!idx.includes(sel.symbol)) sel.symbol = idx.includes('SENSEX') ? 'SENSEX' : idx[0];
+    try { ch = await api('/api/bsefo/chain?symbol=' + encodeURIComponent(sel.symbol) + (sel.expiry ? '&expiry=' + encodeURIComponent(sel.expiry) : '')); } catch (e) { cerr = e.message; }
+  }
+  const futs = sum ? sum.futures : [];
+  const rows = ch ? ch.strikes.filter(r => ch.atm === null || Math.abs(r.strike - ch.atm) <= (ch.spot || 0) * 0.04 || (r.CE && r.CE.oi > 0 && r.PE && r.PE.oi > 0)) : [];
+  const cell = (o, k) => o ? fmt(o[k], k === 'close' ? 2 : 0) : '-';
+  $('#page').innerHTML = `
+    <div class="card"><h2>BSE F&amp;O bhavcopy ${sum ? `<span class="mute" style="font-weight:400">trade date ${esc(sum.date)}</span>` : ''}</h2>
+      ${err ? `<div class="notice n-warn">${esc(err)}</div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">
+        <input type="file" id="fo-file" accept=".csv" aria-label="BSE F&O bhavcopy csv" style="max-width:320px">
+        <button class="chip mu" id="fo-up" style="cursor:pointer">Upload</button><span id="fo-msg" class="mute" style="font-size:12px"></span>
+      </div>
+      <p class="mute" style="margin:0;font-size:12px">Upload BhavCopy_BSE_FO_...csv (the BSE_CO file is not used). Open interest is shown in lots. Stock futures and options on BSE trade thinly, so read stock-level numbers with care.</p>
+    </div>
+    ${sum ? `
+    <div class="card"><h2>Index option chain</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <select id="fo-sym" aria-label="Index">${idx.map(i => `<option ${i === sel.symbol ? 'selected' : ''}>${esc(i)}</option>`).join('')}</select>
+        <select id="fo-exp" aria-label="Expiry">${(ch ? ch.expiries : []).map(e => `<option ${ch && e === ch.expiry ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+        ${ch ? `<span class="chip mu">Spot ${fmt(ch.spot)}</span><span class="chip mu">PCR ${ch.pcr ?? '-'}</span><span class="chip mu">Max pain ${fmt(ch.max_pain, 0)}</span><span class="chip mu">Lot ${fmt(ch.lot, 0)}</span>` : ''}
+      </div>
+      ${cerr ? `<div class="notice n-warn">${esc(cerr)}</div>` : ''}
+      ${ch ? `<div class="scroll" style="max-height:480px"><table><thead><tr><th class="num">Call OI</th><th class="num">Call chg OI</th><th class="num">Call LTP</th><th class="num">Strike</th><th class="num">Put LTP</th><th class="num">Put chg OI</th><th class="num">Put OI</th></tr></thead>
+      <tbody>${rows.map(r => `<tr ${r.strike === ch.atm ? 'style="font-weight:700;background:rgba(128,128,128,.15)"' : ''}><td class="num">${cell(r.CE, 'oi')}</td><td class="num">${cell(r.CE, 'oi_chg')}</td><td class="num">${cell(r.CE, 'close')}</td><td class="num"><b>${fmt(r.strike, 0)}</b></td><td class="num">${cell(r.PE, 'close')}</td><td class="num">${cell(r.PE, 'oi_chg')}</td><td class="num">${cell(r.PE, 'oi')}</td></tr>`).join('')}</tbody></table></div>
+      <p class="mute" style="font-size:12px;margin-bottom:0">Showing strikes within 4% of spot, plus strikes with open interest on both sides. OI here is in units.</p>` : ''}
+    </div>
+    <div class="card"><h2>Futures</h2><div class="scroll" style="max-height:420px"><table><thead><tr><th>Symbol</th><th>Expiry</th><th class="num">Close</th><th class="num">Chg %</th><th class="num">Basis %</th><th class="num">OI (lots)</th><th class="num">OI chg (units)</th><th class="num">Volume</th></tr></thead>
+      <tbody>${futs.map(f => `<tr><td><b>${esc(f.symbol)}</b> <span class="mute">${esc(f.kind)}</span></td><td>${esc(f.expiry)}</td><td class="num">${fmt(f.close)}</td><td class="num">${fmt(f.chg_pct)}</td><td class="num">${fmt(f.basis_pct)}</td><td class="num">${fmt(f.oi_lots, 0)}</td><td class="num">${fmt(f.oi_chg, 0)}</td><td class="num">${fmt(f.volume, 0)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
+  if (sum) {
+    $('#fo-sym').onchange = e => { sel.symbol = e.target.value; sel.expiry = ''; pageBseFo(); };
+    $('#fo-exp').onchange = e => { sel.expiry = e.target.value; pageBseFo(); };
+  }
+  $('#fo-up').onclick = async () => {
+    const f = $('#fo-file').files[0], m = $('#fo-msg'); m.style.color = '';
+    if (!f) { m.textContent = 'Choose a file first.'; return; }
+    m.textContent = 'Uploading...';
+    const fd = new FormData(); fd.append('file', f);
+    try {
+      const r = await fetch('/api/bsefo/upload', {method: 'POST', headers: {'X-Requested-With': 'fetch'}, body: fd});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      S.fo = null; await pageBseFo(); $('#fo-msg').textContent = 'Loaded ' + j.rows + ' rows for ' + j.date + '.';
+    } catch (e) { m.style.color = 'var(--bad)'; m.textContent = e.message; }
+  };
+}
+
+function hcCell(sym) {
+  const h = S.hc && S.hc.symbols && S.hc.symbols[sym];
+  if (!h) return '<span class="mute" title="Not in the exchange haircut file">-</span>';
+  return `${fmt(h.haircut)}%` + (h.collateral ? '' : '<div class="mute" style="font-size:11px">not pledgeable</div>');
+}
+
+async function pageMargin() {
+  const st = S.mg || (S.mg = {q: '', kind: 'all'});
+  $('#page').innerHTML = '<div class="card empty">Loading margin files...</div>';
+  let sum = null, com = null, err = '', cerr = '';
+  try { sum = await api('/api/margin'); } catch (e) { err = e.message; }
+  try { com = await api('/api/margin/commodities'); } catch (e) { cerr = e.message; }
+  const fl = sum ? Object.entries(sum.files).filter(([k, v]) => v.length).map(([k, v]) => `${esc(k)}: ${esc(v[v.length - 1])}`).join(' · ') : '';
+  $('#page').innerHTML = `
+    <div class="card"><h2>Margin and collateral files ${sum && sum.date ? `<span class="mute" style="font-weight:400">latest ${esc(sum.date)}</span>` : ''}</h2>
+      ${err ? `<div class="notice n-warn">${esc(err)}</div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">
+        <input type="file" id="mg-file" multiple accept=".csv,.lst" aria-label="Margin and commodity files" style="max-width:340px">
+        <button class="chip mu" id="mg-up" style="cursor:pointer">Upload</button><span id="mg-msg" class="mute" style="font-size:12px"></span>
+      </div>
+      <p class="mute" style="margin:0;font-size:12px">Select several files at once: APPSEC_ALL, APPSEC_COLLVAL, MF_VAR, CO_sett_prce, CO_VOLT, CO_oi_cli_limit, CO_oi_tm_limit. The file name tells the app what each one is. ${fl ? 'Newest per type: ' + fl + '.' : ''}</p>
+    </div>
+    <div class="card"><h2>Haircut lookup</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <input id="mg-q" value="${esc(st.q)}" placeholder="Symbol or ISIN, e.g. RELIANCE" style="max-width:240px" aria-label="Symbol or ISIN">
+        <select id="mg-kind" aria-label="Type"><option value="all" ${st.kind === 'all' ? 'selected' : ''}>Shares and bonds</option><option value="mf" ${st.kind === 'mf' ? 'selected' : ''}>Mutual funds (scheme code or ISIN)</option></select>
+        <button class="chip mu" id="mg-go" style="cursor:pointer">Search</button>
+      </div>
+      <div id="mg-res" class="mute" style="font-size:13px">Haircut is the % cut from a security's value when you pledge it as margin. A haircut of 100% means it adds no margin.</div>
+    </div>
+    <div class="card"><h2>MCX commodity futures ${com ? `<span class="mute" style="font-weight:400">settlement ${esc(com.date)}</span>` : ''}</h2>
+      ${cerr ? `<div class="notice n-warn">${esc(cerr)}</div>` : ''}
+      ${com ? `<div class="scroll"><table><thead><tr><th>Commodity</th><th>Near expiry</th><th class="num">Settle</th><th>Next expiry</th><th class="num">Next</th><th class="num">Carry %</th><th class="num">Volatility (annual)</th><th class="num" title="Maximum client open interest in futures">Client OI limit</th><th class="num">Member OI limit</th><th>Unit</th></tr></thead>
+      <tbody>${com.rows.map(r => `<tr><td><b>${esc(r.symbol)}</b></td><td>${esc(r.near_expiry)}</td><td class="num">${fmt(r.near)}</td><td>${esc(r.next_expiry || '-')}</td><td class="num">${fmt(r.next)}</td><td class="num">${fmt(r.carry_pct)}</td><td class="num">${r.vol === null || r.vol === undefined ? '-' : fmt(r.vol * 100, 1) + '%'}</td><td class="num">${fmt(r.client_fut, 0)}</td><td class="num">${fmt(r.member_fut, 0)}</td><td>${esc(r.unit || '-')}</td></tr>`).join('')}</tbody></table></div>
+      <p class="mute" style="font-size:12px;margin-bottom:0">Carry % is the next contract's price over the near one. Open interest limits are in the commodity's own unit. Settlement prices are the exchange's daily marked prices, not live quotes.</p>` : ''}
+    </div>`;
+  const go = async () => {
+    st.q = $('#mg-q').value.trim(); st.kind = $('#mg-kind').value;
+    const box = $('#mg-res'); box.style.color = '';
+    if (st.q.length < 2) { box.textContent = 'Type at least 2 characters.'; return; }
+    box.textContent = 'Searching...';
+    try {
+      const r = await api('/api/margin/lookup?q=' + encodeURIComponent(st.q) + '&kind=' + st.kind);
+      if (!r.rows.length) { box.textContent = 'No match in the ' + r.date + ' file.'; return; }
+      box.innerHTML = `<div class="mute" style="font-size:12px;margin-bottom:6px">${r.total} match${r.total === 1 ? '' : 'es'} in the ${esc(r.date)} file${r.total > r.rows.length ? ', showing ' + r.rows.length : ''}. ${esc(r.note || '')}</div>` +
+        (r.kind === 'mf'
+          ? `<div class="scroll" style="max-height:360px"><table><thead><tr><th>ISIN</th><th>Scheme code</th><th>Series</th><th>Type</th><th class="num">Haircut %</th><th class="num">NAV</th></tr></thead><tbody>${r.rows.map(x => `<tr><td>${esc(x.isin)}</td><td>${esc(x.code)}</td><td>${esc(x.series)}</td><td>${esc(x.type)}</td><td class="num">${fmt(x.haircut)}</td><td class="num">${fmt(x.nav, 4)}</td></tr>`).join('')}</tbody></table></div>`
+          : `<div class="scroll" style="max-height:360px"><table><thead><tr><th>Symbol</th><th>ISIN</th><th class="num">Valuation price</th><th class="num">Haircut %</th><th>Accepted as collateral</th></tr></thead><tbody>${r.rows.map(x => `<tr><td><b>${esc(x.sym)}</b></td><td>${esc(x.isin)}</td><td class="num">${fmt(x.price)}</td><td class="num">${fmt(x.haircut)}</td><td>${x.collateral ? 'Yes' : '<span class="mute">No</span>'}</td></tr>`).join('')}</tbody></table></div>`);
+    } catch (e) { box.style.color = 'var(--bad)'; box.textContent = e.message; }
+  };
+  $('#mg-go').onclick = go; $('#mg-q').onkeydown = e => { if (e.key === 'Enter') go(); };
+  if (st.q) go();
+  $('#mg-up').onclick = async () => {
+    const fs = $('#mg-file').files, m = $('#mg-msg'); m.style.color = '';
+    if (!fs.length) { m.textContent = 'Choose files first.'; return; }
+    m.textContent = 'Uploading...';
+    const fd = new FormData(); for (const f of fs) fd.append('file', f);
+    try {
+      const r = await fetch('/api/margin/upload', {method: 'POST', headers: {'X-Requested-With': 'fetch'}, body: fd});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok && !j.errors) throw new Error(j.error || 'HTTP ' + r.status);
+      S.picks = null; await pageMargin();
+      const t = (j.saved || []).length + ' saved' + ((j.errors || []).length ? '. Refused: ' + j.errors.map(x => x.name + ' (' + x.error + ')').join('; ') : '.');
+      $('#mg-msg').textContent = t; if ((j.errors || []).length) $('#mg-msg').style.color = 'var(--bad)';
+    } catch (e) { m.style.color = 'var(--bad)'; m.textContent = e.message; }
+  };
+}
+
+async function pageNseCo() {
+  const sel = S.coSel || (S.coSel = {symbol: 'NSE:CRUDEOIL', expiry: ''});
+  if (sel.symbol.indexOf(':') < 0) sel.symbol = 'NSE:' + sel.symbol;
+  $('#page').innerHTML = '<div class="card empty">Loading NSE commodity data...</div>';
+  let sum = null, err = '', ch = null, cerr = '';
+  try { sum = await api('/api/nseco'); } catch (e) { err = e.message; }
+  if (sum) {
+    const names = sum.options.map(o => (o.ex || 'NSE') + ':' + o.symbol);
+    if (!names.includes(sel.symbol)) { sel.symbol = names[0]; sel.expiry = ''; }
+    try { ch = await api('/api/nseco/chain?ex=' + sel.symbol.split(':')[0] + '&symbol=' + encodeURIComponent(sel.symbol.split(':')[1]) + (sel.expiry ? '&expiry=' + encodeURIComponent(sel.expiry) : '')); } catch (e) { cerr = e.message; }
+  }
+  const cr = v => fmt(v / 1e7, 2);
+  const rows = ch ? ch.strikes.filter(r => ch.atm === null || Math.abs(r.strike - ch.atm) <= (ch.spot || 0) * 0.08 || ((r.CE && r.CE.oi > 0) && (r.PE && r.PE.oi > 0))) : [];
+  const cell = (o, k) => o ? fmt(o[k], k === 'close' ? 2 : 0) : '-';
+  $('#page').innerHTML = `
+    <div class="card"><h2>NSE + BSE commodity derivatives ${sum ? `<span class="mute" style="font-weight:400">trade date ${esc(sum.date)}</span>` : ''}</h2>
+      ${err ? `<div class="notice n-warn">${esc(err)}</div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">
+        <input type="file" id="co-file" accept=".csv" aria-label="NSE or BSE commodity bhavcopy csv" style="max-width:320px">
+        <button class="chip mu" id="co-up" style="cursor:pointer">Upload</button><span id="co-msg" class="mute" style="font-size:12px"></span>
+      </div>
+      ${sum ? `<div style="margin:6px 0"><span class="chip mu">Futures turnover Rs ${cr(sum.turnover.futures)} Cr</span> <span class="chip mu">Options turnover (notional) Rs ${cr(sum.turnover.options)} Cr</span> <span class="chip mu">${sum.turnover.traded_futures} of ${sum.turnover.contracts_listed} futures traded</span></div>` : ''}
+      <p class="mute" style="margin:0;font-size:12px">Upload BhavCopy_NSE_CO_...csv or BhavCopy_BSE_CO_...csv (BSE rows are tagged BSE and merged in). The smaller NSE commodity files are parts of the NSE one, so only that file is used. Auto-trading and the Commodities scan use NSE contracts only. Open interest is in contracts. Option turnover is notional value.</p>
+    </div>
+    ${sum ? `
+    <div class="card"><h2>Option chain</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+        <select id="co-sym" aria-label="Commodity">${sum.options.map(o => { const v = (o.ex || 'NSE') + ':' + o.symbol; return `<option value="${esc(v)}" ${v === sel.symbol ? 'selected' : ''}>${esc(o.symbol)} (${esc(o.ex || 'NSE')})</option>`; }).join('')}</select>
+        <select id="co-exp" aria-label="Expiry">${(ch ? ch.expiries : []).map(e => `<option ${ch && e === ch.expiry ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+        ${ch ? `<span class="chip mu">Underlying ${fmt(ch.spot)}</span><span class="chip mu">PCR ${ch.pcr ?? '-'}</span><span class="chip mu">Max pain ${fmt(ch.max_pain, 0)}</span>` : ''}
+      </div>
+      ${cerr ? `<div class="notice n-warn">${esc(cerr)}</div>` : ''}
+      ${ch ? (rows.length ? `<div class="scroll" style="max-height:460px"><table><thead><tr><th class="num">Call OI</th><th class="num">Call chg OI</th><th class="num">Call LTP</th><th class="num">Strike</th><th class="num">Put LTP</th><th class="num">Put chg OI</th><th class="num">Put OI</th></tr></thead>
+      <tbody>${rows.map(r => `<tr ${r.strike === ch.atm ? 'style="font-weight:700;background:rgba(128,128,128,.15)"' : ''}><td class="num">${cell(r.CE, 'oi')}</td><td class="num">${cell(r.CE, 'oi_chg')}</td><td class="num">${cell(r.CE, 'close')}</td><td class="num"><b>${fmt(r.strike, 2)}</b></td><td class="num">${cell(r.PE, 'close')}</td><td class="num">${cell(r.PE, 'oi_chg')}</td><td class="num">${cell(r.PE, 'oi')}</td></tr>`).join('')}</tbody></table></div>
+      <p class="mute" style="font-size:12px;margin-bottom:0">Strikes within 8% of the underlying, plus strikes with open interest on both sides. Prices of strikes that did not trade are the exchange settlement price.</p>` : '<div class="mute">No strikes with open interest or volume for this expiry.</div>') : ''}
+    </div>
+    <div class="card"><h2>Options by commodity</h2><div class="scroll"><table><thead><tr><th>Commodity</th><th>Exch</th><th class="num">Call OI</th><th class="num">Put OI</th><th class="num">PCR</th><th class="num">Volume</th><th class="num">Turnover (Rs Cr)</th><th>Expiries</th></tr></thead>
+      <tbody>${sum.options.map(o => `<tr><td><b>${esc(o.symbol)}</b></td><td>${esc(o.ex || 'NSE')}</td><td class="num">${fmt(o.oi_ce, 0)}</td><td class="num">${fmt(o.oi_pe, 0)}</td><td class="num">${o.pcr ?? '-'}</td><td class="num">${fmt(o.volume, 0)}</td><td class="num">${cr(o.value)}</td><td style="font-size:12px;white-space:normal">${esc(o.expiries.slice(0, 4).join(', '))}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h2>Futures</h2><div class="scroll" style="max-height:420px"><table><thead><tr><th>Commodity</th><th>Exch</th><th>Expiry</th><th class="num">Price</th><th class="num">Settle</th><th class="num">OI</th><th class="num">OI chg</th><th class="num">Volume</th><th class="num">Turnover (Rs Cr)</th><th>Trade (1 lot)</th></tr></thead>
+      <tbody>${sum.futures.map(f => `<tr><td><b>${esc(f.symbol)}</b></td><td>${esc(f.ex || 'NSE')}</td><td>${esc(f.expiry)}</td><td class="num">${fmt(f.price)}${f.traded ? '' : ' <span class="mute" title="No trade today; settlement price shown">*</span>'}</td><td class="num">${fmt(f.settle)}</td><td class="num">${fmt(f.oi, 0)}</td><td class="num">${fmt(f.oi_chg, 0)}</td><td class="num">${fmt(f.volume, 0)}</td><td class="num">${cr(f.value)}</td><td>${(f.ex || 'NSE') === 'NSE' && f.traded ? futBtns('commodity', f.symbol, f.expiry) : '<span class="mute" title="Orders are set up for NSE commodity contracts that traded today">-</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
+  if (sum) {
+    $('#co-sym').onchange = e => { sel.symbol = e.target.value; sel.expiry = ''; pageNseCo(); };
+    $('#co-exp').onchange = e => { sel.expiry = e.target.value; pageNseCo(); };
+  }
+  $('#co-up').onclick = async () => {
+    const f = $('#co-file').files[0], m = $('#co-msg'); m.style.color = '';
+    if (!f) { m.textContent = 'Choose a file first.'; return; }
+    m.textContent = 'Uploading...';
+    const fd = new FormData(); fd.append('file', f);
+    try {
+      const r = await fetch('/api/nseco/upload', {method: 'POST', headers: {'X-Requested-With': 'fetch'}, body: fd});
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+      await pageNseCo(); $('#co-msg').textContent = 'Loaded ' + j.rows + ' rows for ' + j.date + '.';
+    } catch (e) { m.style.color = 'var(--bad)'; m.textContent = e.message; }
+  };
+}
+
+async function fnoScanInto(host) {
+  host.innerHTML = '<div class="card empty">Scanning F&amp;O and metal stocks (first load takes a few seconds)...</div>';
+  let d = null, err = '';
+  try { d = await api('/api/fnoscan' + (S.fnoRefresh ? '?refresh=1' : '')); } catch (e) { err = e.message; }
+  S.fnoRefresh = false;
+  if (!d) { host.innerHTML = `<div class="card"><div class="notice n-warn">${esc(err)}</div></div>`; return; }
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  const pk = d.pick;
+  const ix = {}; try { ((await api('/api/intraday?list=fno')).rows || []).forEach(r => { ix[r.symbol] = r; }); } catch (e) { /* intraday is optional here */ }
+  const ichip = g => ({Long: 'ok', Watch: 'wn', Wait: 'mu', Avoid: 'no'})[g] || 'mu';
+  const plan = (o, t) => o ? `<tr><td>${t}</td><td>${esc(o.label)}</td><td>${esc(o.order_type)}</td><td class="num">${n(o.entry)}</td><td class="num">${n(o.stop)}</td><td class="num">${n(o.t1)}</td><td class="num">${n(o.t2)}</td><td class="num">${((o.t1 - o.entry) / (o.entry - o.stop)).toFixed(2)}</td></tr>` : '';
+  const isNew = r => r.first_seen && r.first_seen !== 'start' && (new Date(d.asof) - new Date(r.first_seen)) < 4 * 864e5;
+  const rows = a => a.map(r => `<tr><td><b>${esc(r.symbol)}</b>${isNew(r) ? ' <span class="chip ok" title="First passed on ' + esc(r.first_seen) + '">New</span>' : ''}</td><td>${esc(r.ex || 'NSE')}</td>${fnoCells(r.symbol)}<td class="num">${r.rs ?? '-'}</td><td class="num">${n(r.close)}</td><td class="num">${r.off_high_pct}</td><td class="num">${n(r.turnover_cr)}</td>${(() => { const x = ix[r.symbol]; return x ? `<td><span class="chip ${ichip(x.signal)}" title="${esc(x.reason || '')}">${esc(x.signal)}</span></td><td class="num">${n(x.last)}</td><td class="num" style="color:var(${x.last > x.vwap ? '--good' : '--bad'})">${x.vwap ? (((x.last / x.vwap) - 1) * 100).toFixed(2) + '%' : '-'}</td><td class="num">${n(x.entry)}</td><td class="num">${n(x.stop)}</td><td class="num">${n(x.t1)}</td>` : '<td colspan="6" class="mute">no intraday data</td>'; })()}<td>${futBtns('fno', r.symbol)}</td><td>${(() => { const x = ix[r.symbol]; return x && (x.signal === 'Long' || x.signal === 'Watch') ? tradeBtns(r.symbol, x.entry, x.stop, x.t1, 'Intraday') : tradeBtns(r.symbol, r.entry, r.stop, r.t1, 'Swing'); })()}</td></tr>`).join('');
+  const rowsSplit = arr => {
+    const act = arr.filter(r => ix[r.symbol] && (ix[r.symbol].signal === 'Long' || ix[r.symbol].signal === 'Watch'));
+    const rest = arr.filter(r => !act.includes(r));
+    const sep = t => `<tr class="sep"><td colspan="17"><b>${t}</b></td></tr>`;
+    return (act.length ? sep('Intraday active: Long / Watch (' + act.length + ')') + rows(act) : '') + (rest.length ? sep('Other F&amp;O passers (' + rest.length + ')') + rows(rest) : '');
+  };
+  host.innerHTML = `
+    <div class="card"><h2>F&amp;O + metals Minervini scan <span class="mute" style="font-weight:400">data to ${esc(d.asof)} &middot; RS &gt;= ${d.min_rs}</span> <button id="fno-r" style="float:right">Rescan</button></h2>
+      <div class="mute">Read only screen output, not investment advice. The F&amp;O list is NSE (fno_stocks.txt, edit it to update) plus the BSE F&amp;O symbols from your BSE bhavcopy upload; the metal list is in fno_scan.py. The Future Buy / Sell buttons place one 1-lot LIMIT order on the stock future (dry-run unless LIVE_TRADING=yes, no stop-loss is placed); the auto engine never sends orders.</div></div>
+    ${(d.new || []).length || (d.new_list || []).length ? `<div class="notice n-warn"><b>New since the last scan:</b> ${esc((d.new || []).join(', ') || 'none passing')}${(d.queued || []).length ? ' &middot; sent to the Screener: ' + esc(d.queued.join(', ')) : ''}${(d.new_list || []).length ? ' &middot; added to your F&amp;O list: ' + esc(d.new_list.join(', ')) : ''}</div>` : ''}
+    ${pk ? `<div class="card"><h2>Top pick: ${esc(pk.symbol)}</h2><div class="scroll"><table><thead><tr><th>Setup</th><th>Level</th><th>Order</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">T1</th><th class="num">T2</th><th class="num">R:R T1</th></tr></thead><tbody>${plan(pk.breakout, 'Breakout')}${plan(pk.pullback, 'Pullback')}</tbody></table></div>
+      <div style="margin-top:8px"><a href="#/desk">Open Trade Desk</a></div></div>` : '<div class="card empty">No F&amp;O stock passes today.</div>'}
+    <div class="card"><h2>F&amp;O passers (${d.fno_pass.length})</h2><div class="scroll" style="max-height:600px"><table><thead><tr><th>Symbol</th><th>F&amp;O on</th><th>Chart</th><th>Formation</th><th class="num">RS</th><th class="num">Close</th><th class="num">% vs 52W high</th><th class="num">Turnover (Rs cr)</th><th>Intraday</th><th class="num">Live</th><th class="num">vs VWAP</th><th class="num">Buy at</th><th class="num">Stop</th><th class="num">T1</th><th>Future (1 lot)</th><th>Trade</th></tr></thead><tbody>${rowsSplit(d.fno_pass)}</tbody></table></div></div>
+    <div class="card"><h2>Metals (${d.metals.filter(r => r.pass).length} of ${d.metals.length} pass)</h2><div class="scroll"><table><thead><tr><th>Symbol</th><th>Template</th><th class="num">Close</th><th class="num">% vs 52W high</th><th>Failed checks</th></tr></thead><tbody>${d.metals.map(r => `<tr><td><b>${esc(r.symbol)}</b></td><td>${r.pass ? 'Pass' : 'Fail'}</td><td class="num">${n(r.close)}</td><td class="num">${r.off_high_pct}</td><td class="mute">${esc(r.failed.join(', ') || '-')}</td></tr>`).join('')}</tbody></table></div></div>`;
+  host.querySelector('#fno-r').onclick = () => { S.fnoRefresh = true; fnoScanInto(host); };
+  fnoCharts(host, fnoMap(d.fno_pass));
+}
+// the old F&O Scan page now lives in the Screener (F&O chip); an old link opens it there
+function pageFnoScan() { S.capF = 'F&O'; history.replaceState(null, '', '#/screener'); shell('screener'); pageScreener(); }
+
+// Buy / Sell / Auto buttons used by every stock table on the Screener (one delegated handler, bound once)
+function skipBtn(sym, kind) {
+  return ` <button type="button" class="sm xs" data-s="${esc(sym)}" data-k="${kind}" title="Per-stock switch for the auto-arm checkbox above: Auto on means the server may arm this stock today, Auto off keeps it out.">Auto on</button>`;
+}
+function paintSkip(kind, list) {
+  document.querySelectorAll('.xs[data-k="' + kind + '"]').forEach(b => {
+    const off = (list || []).includes(b.dataset.s);
+    b.textContent = off ? 'Auto off' : 'Auto on'; b.style.color = off ? 'var(--bad)' : 'var(--good)'; b.dataset.off = off ? '1' : '';
+  });
+}
+if (!window._skBound) {
+  window._skBound = true;
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest && ev.target.closest('.xs'); if (!b) return;
+    ev.stopPropagation(); ev.preventDefault();
+    b.disabled = true;
+    try { const st = await api('/api/' + b.dataset.k + '/autoarm/skip', {symbol: b.dataset.s, skip: !b.dataset.off}); paintSkip(b.dataset.k, st.skip); }
+    catch (err) { b.title = /404/.test(err.message) ? 'The server is running old code: restart the dashboard, then press Ctrl+F5.' : err.message; }
+    b.disabled = false;
+  });
+}
+function tradeBtns(sym, e, st, t, mode, auto = true) {
+  const a = (e && st && t) ? ` <button type="button" class="sm xa" data-k="buy" data-s="${esc(sym)}" data-b="${e}" data-st="${st}" data-t="${t}" data-m="${esc(mode || 'Swing')}" title="Auto buy: buy when the price reaches Buy at, with the stop and a trailing stop. No fixed target.">Auto buy</button> <button type="button" class="sm xa" data-k="sell" data-s="${esc(sym)}" data-b="${e}" data-st="${st}" data-t="${t}" data-m="${esc(mode || 'Swing')}" title="Auto sell: sell what you already hold in this stock when the price reaches T1">Auto sell</button>` : '';
+  return `<span style="white-space:nowrap"><button type="button" class="sm xb" data-q="buy" data-s="${esc(sym)}" style="color:var(--good)">Buy</button> <button type="button" class="sm xb" data-q="sell" data-s="${esc(sym)}" style="color:var(--bad)">Sell</button>${auto ? a : ''}</span><div class="xm mute" style="font-size:11px;max-width:200px;white-space:normal"></div>`;
+}
+if (!window._tbBound) {
+  window._tbBound = true;
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest && ev.target.closest('.xb, .xa'); if (!b) return;
+    ev.stopPropagation(); ev.preventDefault();
+    const td = b.closest('td'), nx = b.nextElementSibling, m = nx && nx.classList.contains('xm') ? nx : td.querySelector('.xm'), bs = td.querySelectorAll('button');
+    m.style.color = '';
+    if (b.classList.contains('xb')) {
+      bs.forEach(x => x.disabled = true); m.textContent = (b.dataset.q === 'buy' ? 'Buying' : 'Selling') + '...';
+      try { const d = await api('/api/quick/' + b.dataset.q, {symbol: b.dataset.s}); m.style.color = 'var(--good)'; m.textContent = (d.message || 'Done') + (d.qty ? ` (${d.qty} sh, limit ${fmt(d.limit)})` : ''); }
+      catch (err) { m.style.color = 'var(--bad)'; m.textContent = err.message; }
+      bs.forEach(x => x.disabled = false);
+    } else {
+      m.textContent = 'Arming...';
+      try { const d = await api('/api/intraday/rules', {symbol: b.dataset.s, buy_at: b.dataset.b, stop: b.dataset.st, sell_at: b.dataset.t, mode: b.dataset.m, kind: b.dataset.k || 'both'}); m.style.color = 'var(--good)'; m.textContent = d.rule.kind === 'sell' ? `Armed: sell what you hold at ${fmt(d.rule.sell_at)}.` : d.rule.kind === 'buy' ? `Armed: buy ${fmt(d.rule.buy_at)}, stop ${fmt(d.rule.stop)}, no fixed target.` : `Armed: buy ${fmt(d.rule.buy_at)}, stop ${fmt(d.rule.stop)}, sell ${fmt(d.rule.sell_at)}.`; if (document.getElementById('ia-list')) { try { iaRules(); } catch (e) {} } }
+      catch (err) { m.style.color = 'var(--bad)'; m.textContent = err.message; }
+    }
+  }, true);
+}
+
+async function pageIntraday(H) {
+  clearInterval(S.inTimer);
+  const _key = S.capF === 'F&O' ? 'fno' : 'bk'; if (S.intraKey !== _key) { S.intra = null; S.intraKey = _key; }
+  const first = !S.intra;
+  if (first) PG(H).innerHTML = '<div class="card empty">Reading 5-minute candles (first load takes a few seconds)...</div>';
+  let d = null, err = '';
+  try { d = await api(_key === 'fno' ? '/api/intraday?list=fno' : '/api/intraday'); S.intra = d; } catch (e) { err = e.message; }
+  if (!d) d = S.intra;
+  if (!d) { PG(H).innerHTML = `<div class="card"><div class="notice n-warn">${esc(err)}</div></div>`; return; }
+  const f = S.inF || 'All';
+  if (!S.fnoSet) { try { S.fnoSet = new Set((await api('/api/options/symbols')).symbols || []); } catch (e) { S.fnoSet = new Set(); } }
+  const isFno = r => S.fnoSet.has(r.symbol) || r.ex === 'NSE' || r.ex === 'BSE';
+  const fnoOnly = S.capF === 'F&O';
+  const base = d.rows.filter(r => f === 'All' || r.signal === f || (f === 'Short' && r.short_signal === 'Short') || (f === 'Daily pass' && r.daily_pass));
+  const rowsF = base.filter(isFno), rowsO = fnoOnly ? [] : base.filter(r => !isFno(r));
+  const rows = rowsF.concat(rowsO);
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  const chip = s => ({Long: 'ok', Watch: 'wn', Wait: 'mu', Avoid: 'no'})[s] || 'mu';
+  const stale = d.rows.some(r => r.stale);
+  const cnt = k => d.rows.filter(r => r.signal === k).length;
+  try { if (!S.picks) S.picks = await api('/api/picks'); } catch (e) { /* overview block is optional */ }
+  const P = (S.picks && S.picks.picks) || [], pc = st => P.filter(p => p.status === st).length, sg = {};
+  d.rows.forEach(r => { sg[r.symbol] = r; });
+  const pk = {}; P.forEach(p => { pk[p.symbol] = p; });
+  const ovBlock = (P.length && !H) ? `<div class="tiles">
+      <div class="tile"><div class="l">Total picks</div><div class="v">${P.length}</div></div>
+      <div class="tile"><div class="l">Triggered</div><div class="v">${pc('Triggered')}</div></div>
+      <div class="tile"><div class="l">Watching</div><div class="v">${pc('Watch')}</div></div>
+      <div class="tile"><div class="l">Planning</div><div class="v">${pc('Planning')}</div></div>
+      <div class="tile"><div class="l">Intraday Long</div><div class="v">${cnt('Long')}</div></div>
+    </div>
+    <div class="card"><h2>Overview: picks with intraday read <a href="#/overview" style="float:right;font-size:13px">Open Overview</a></h2>
+      <div class="scroll"><table><thead><tr><th>Ticker</th><th>Cap</th><th>Status</th><th class="num">Live</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">T1</th><th>Intraday</th><th>Pattern</th></tr></thead><tbody>
+      ${P.map(p => { const r = sg[p.symbol]; return `<tr><td><b>${esc(p.symbol)}</b></td><td>${esc(p.cap || '')}</td><td><span class="chip ${p.status === 'Triggered' ? 'ok' : p.status === 'Watch' ? 'wn' : 'mu'}">${esc(p.status || '')}</span></td><td class="num"><b data-ltp="${esc(p.symbol)}">-</b></td><td class="num">${fmt(p.entry)}</td><td class="num">${fmt(p.stop)}</td><td class="num">${fmt(p.t1)}</td><td>${r ? `<span class="chip ${chip(r.signal)}">${esc(r.signal)}</span>` : '<span class="mute">-</span>'}</td><td class="mute">${esc(p.pattern || '')}</td></tr>`; }).join('')}
+      </tbody></table></div></div>` : '';
+  const _keep = {}; ['ia-s','ia-b','ia-st','ia-t','ia-q','ia-tr','ia-mode'].forEach(id => { const e = document.getElementById(id); if (e) _keep[id] = e.value; });
+  const _fa = document.activeElement && document.activeElement.id;
+  PG(H).innerHTML = `
+    ${ovBlock}
+    ${stale ? '<div class="notice n-warn"><b>Market is closed or the feed is old.</b> These numbers are from the latest session in the data, not live. Do not place intraday orders on them.</div>' : ''}
+    <div class="card"><h2>Auto buy / sell <span id="ia-mode" class="chip mu" style="margin-left:8px">...</span> <label style="font-weight:400;font-size:13px;margin-left:12px;cursor:pointer" title="Server-side, today only (09:20-14:30 IST): arms a rule for each Long signal that passes the daily scan, up to the active-rule limit. Works with this page closed."><input id="ia-auto" type="checkbox" style="width:auto"> Auto-trade Long signals</label><span id="ia-am" class="mute" style="font-size:12px;margin-left:8px"></span></h2>
+      <div class="mute" style="font-size:12px">Arm a rule: when the price reaches <b>Buy at</b> the app buys (Intraday, limit just above, size from your risk limit), places the stop, and sells everything when the price reaches <b>Sell at</b>. Runs 09:20-15:10 IST, today only, one trade per rule, and does not chase a price more than 0.5% past Buy at. Dry mode only logs what it would do; live mode also needs LIVE_TRADING=yes.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:8px 0">
+        <label>Symbol<br><input id="ia-s" size="12" placeholder="click Auto on a row"></label>
+        <label>Buy at<br><input id="ia-b" size="8" type="number" step="0.05"></label>
+        <label>Stop<br><input id="ia-st" size="8" type="number" step="0.05"></label>
+        <label>Sell at<br><input id="ia-t" size="8" type="number" step="0.05"></label>
+        <label>Qty (blank = by risk)<br><input id="ia-q" size="6" type="number" step="1"></label>
+        <label title="Trailing stop: the stop follows the highest price by this %. Blank = same distance as the stop. 0 = no trailing.">Trail % (blank = stop distance)<br><input id="ia-tr" size="6" type="number" step="0.05" min="0"></label>
+        <button id="ia-arm">Arm rule</button><span id="ia-msg" class="mute"></span></div>
+      <div id="ia-list" class="scroll"></div></div>
+    <div class="card" ${fnoOnly ? 'style="display:none"' : ''}><h2>Intraday scan <span class="mute" style="font-weight:400">${esc(d.rows.length ? 'session ' + d.rows[0].date : '')} &middot; 5-minute candles, 15-minute opening range</span> <button id="in-r" style="float:right">Refresh</button><button id="in-x" style="float:right;margin-right:6px" title="Write the current scan to the Intraday folder as a CSV">Export CSV</button><button id="in-bt" style="float:right;margin-right:6px" title="Replay a daily-candle stand-in for this scan on about 420 days of your picks. The 5-minute scan itself cannot be replayed.">Back test (proxy)</button><span id="in-xm" class="mute" style="float:right;margin-right:8px;font-size:12px;font-weight:400"></span></h2><div id="in-btbox"></div>
+      <div class="mute" style="font-size:12px">Long means: above the opening-range high and VWAP, with volume at least 1.2x the same time on earlier days, and above the 10 EMA of the 5-minute closes. The list is the top F&amp;O scan leaders plus your picks. Read only: it places no orders. Intraday orders use mode Intraday in the Trade Desk and square off at 15:15.</div>
+      <div id="inf" style="margin:8px 0">${['All', 'Long', 'Short', 'Watch', 'Wait', 'Avoid', 'Daily pass'].map(c => `<button class="chip ${f === c ? 'ok' : 'mu'}" data-f="${c}" style="cursor:pointer;margin-right:4px">${c}${c === 'All' ? ' ' + d.rows.length : ['Long', 'Watch', 'Wait', 'Avoid'].includes(c) ? ' ' + cnt(c) : c === 'Short' ? ' ' + d.rows.filter(r => r.short_signal === 'Short').length : ''}</button>`).join('')}</div>
+      <div class="scroll"><table><thead><tr><th>Symbol</th><th>Signal</th><th>Chart</th><th>Pattern</th><th>Mode</th><th class="num">Live</th><th class="num">Day %</th><th class="num">VWAP</th><th class="num">vs VWAP</th><th class="num">10 EMA</th><th class="num" title="10-period EMA of the 5-minute closes">vs 10 EMA</th><th class="num" title="20-period EMA of the 5-minute closes">20 EMA</th><th class="num">vs 20 EMA</th><th>OR low - high</th><th class="num">RVol</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">T1</th><th class="num">T2</th><th class="num">Stop dist %</th><th class="num">T1 gain %</th><th>Daily pass</th><th title="Mirror of the long setup: sell below the opening-range low. Information only, no order is sent">Short setup</th><th>Reason</th><th>Auto</th></tr></thead>
+      <tbody>${rows.map((r, i) => `${i === 0 && rowsF.length ? `<tr class="sep"><td colspan="25"><b>F&amp;O stocks (${rowsF.length})</b></td></tr>` : ''}${i === rowsF.length && rowsO.length ? `<tr class="sep"><td colspan="25"><b>Other stocks, not in F&amp;O (${rowsO.length})</b></td></tr>` : ''}<tr title="${esc(r.reason || '')}"><td><b>${esc(r.symbol)}</b></td><td><span class="chip ${chip(r.signal)}">${esc(r.signal)}</span></td>${fnoCells(r.symbol)}<td><span class="chip wn">Intraday</span></td>
+        <td class="num"><b data-ltp="${esc(r.symbol)}">${n(r.last)}</b></td><td class="num" style="color:var(${r.day_pct >= 0 ? '--good' : '--bad'})">${r.day_pct ?? '-'}</td>
+        <td class="num">${n(r.vwap)}</td>
+        <td class="num" style="color:var(${r.last > r.vwap ? '--good' : '--bad'})">${r.vwap ? (((r.last / r.vwap) - 1) * 100).toFixed(2) + '%' : '-'}</td>
+        <td class="num">${n(r.ema10)}</td>
+        <td class="num" style="color:var(${r.above_ema ? '--good' : '--bad'})">${r.ema10 ? (((r.last / r.ema10) - 1) * 100).toFixed(2) + '%' : '-'}</td>
+        <td class="num">${n(r.ema20)}</td><td class="num" style="color:var(${r.above_ema20 ? '--good' : '--bad'})">${r.ema20 ? (((r.last / r.ema20) - 1) * 100).toFixed(2) + '%' : '-'}</td>
+        <td class="mute" style="font-size:12px">${r.orl != null ? n(r.orl) + ' - ' + n(r.orh) + ' (' + esc(r.state.replace('_', ' ')) + ')' : esc(r.reason || '-')}</td><td class="num">${r.rvol ?? '-'}</td>
+        <td title="${esc((r.quality_fail || []).join("; "))}">${r.quality_ok ? '<span class="chip ok">A</span>' : '<span class="chip mu">-</span>'}</td>
+        <td style="font-size:12px;white-space:nowrap" title="Stop 3 ATR below entry, target 1.5 ATR above, hold up to 10 days. Display only: auto-arm uses the capped stop.">${r.atr_stop ? 'S ' + n(r.atr_stop) + ' / T ' + n(r.atr_t1) + ' <span class="mute">(risk ' + r.atr_risk_pct + '%)</span>' : '-'}</td>
+        <td class="num">${n(r.entry)}</td><td class="num">${n(r.stop)}</td><td class="num">${n(r.t1)}</td><td class="num">${n(r.t2)}</td><td class="num">${r.entry && r.stop ? (((r.entry - r.stop) / r.entry) * 100).toFixed(2) + '%' : '-'}</td><td class="num">${r.entry && r.t1 ? (((r.t1 / r.entry) - 1) * 100).toFixed(2) + '%' : '-'}</td>
+        <td>${r.daily_pass ? `<span class="chip ok">Pass (RS ${r.rs})</span>` : '<span class="mute">-</span>'}</td>
+        <td style="font-size:12px;min-width:170px">${r.short_signal ? `<span class="chip ${chip(r.short_signal === 'Short' ? 'Avoid' : 'Watch')}" title="${esc(r.short_reason || '')}">${esc(r.short_signal)}</span> E ${n(r.s_entry)} S ${n(r.s_stop)} T1 ${n(r.s_t1)}` : '<span class="mute">-</span>'}</td>
+        <td class="mute" style="font-size:12px;min-width:220px">${esc(r.reason || '')}${pat5Html(r, false)}</td>
+        <td>${tradeBtns(r.symbol, r.entry, r.stop, r.t1, 'Intraday')}${skipBtn(r.symbol, 'intraday')}<button class="ia-fill sm" data-s="${esc(r.symbol)}" data-b="${r.entry ?? ''}" data-st="${r.stop ?? ''}" data-t="${r.t1 ?? ''}" title="Fill the Auto card above to edit the levels or quantity before arming">Edit</button></td></tr>`).join('') || '<tr><td colspan="25" class="mute">Nothing in this filter.</td></tr>'}</tbody></table></div>
+      ${Object.keys(d.errors || {}).length ? `<div class="mute" style="font-size:12px;margin-top:8px">No data for: ${esc(Object.entries(d.errors).map(([k, v]) => k + ' (' + v + ')').join('; '))}</div>` : ''}</div>`;
+  document.querySelectorAll('#inf button').forEach(b => { b.onclick = () => { S.inF = b.dataset.f; pageIntraday(H); }; });
+  $('#in-r').onclick = () => { S.intra = null; pageIntraday(H); };
+  $('#in-bt').onclick = async () => {
+    const bx = $('#in-btbox'); bx.innerHTML = '<div class="notice">Replaying a daily-candle stand-in for the intraday rules on about 420 days of candles for up to 30 of your picks. This can take a minute...</div>';
+    try {
+      const r = await api('/api/backtest?mode=intraday');
+      bx.innerHTML = `<div class="scroll"><table><thead><tr><th>Entry filter</th><th class="num">Stop %</th><th class="num">Target R</th><th>Both touched</th><th class="num">Trades</th><th class="num">Win %</th><th class="num">Avg %</th><th class="num">Profit factor</th></tr></thead><tbody>${r.rows.map(x => `<tr><td>${esc(x.entry)}</td><td class="num">${x.stop_pct}</td><td class="num">${x.target_r}</td><td>${esc(x.tie)}</td><td class="num">${x.trades}</td><td class="num">${x.win_pct}</td><td class="num" style="color:var(${x.avg_pct >= 0 ? '--good' : '--bad'})">${x.avg_pct}</td><td class="num">${x.profit_factor ?? '-'}</td></tr>`).join('')}</tbody></table></div><div class="mute" style="font-size:12px">${esc(r.note || '')} ${r.symbols} stocks, up to ${r.days_covered} days. Costs 0.1%. Historical research, not advice.</div>`;
+    } catch (e) { bx.innerHTML = `<div class="notice n-warn">${esc(/404/.test(e.message) ? 'The server is running old code: restart the dashboard, then press Ctrl+F5.' : e.message)}</div>`; }
+  };
+  $('#in-x').onclick = async () => { const m = $('#in-xm'); m.style.color = ''; m.textContent = 'Saving...'; try { const r = await api('/api/intraday/export', {}); m.style.color = 'var(--good)'; m.textContent = 'Saved ' + r.file; } catch (e) { m.style.color = 'var(--bad)'; m.textContent = e.message; } };
+  fnoCharts(PG(H), Object.fromEntries(d.rows.map(r => [r.symbol, {symbol: r.symbol, entry: r.entry, stop: r.stop, t1: r.t1, t2: r.t2}])));
+  document.querySelectorAll('.ia-fill').forEach(b => { b.onclick = () => { $('#ia-s').value = b.dataset.s; $('#ia-b').value = b.dataset.b; $('#ia-st').value = b.dataset.st; $('#ia-t').value = b.dataset.t; $('#ia-msg').textContent = 'Check the three prices, then Arm rule.'; $('#ia-s').scrollIntoView({block: 'center'}); }; });
+  $('#ia-arm').onclick = async () => {
+    try { const r = await api('/api/intraday/rules', {symbol: $('#ia-s').value, buy_at: $('#ia-b').value, stop: $('#ia-st').value, sell_at: $('#ia-t').value, qty: $('#ia-q').value || null, trail_pct: $('#ia-tr').value}); $('#ia-msg').textContent = 'Armed ' + r.rule.symbol; iaRules(); }
+    catch (e) { $('#ia-msg').textContent = e.message; }
+  };
+  iaRules(); clearInterval(S.iaTimer); S.iaTimer = setInterval(() => { if (location.hash.startsWith('#/intraday') && !document.hidden) iaRules(); else clearInterval(S.iaTimer); }, 5000);
+  startQuotes();
+  const _au = $('#ia-auto');
+  if (_au) {
+    const showA = st => { paintSkip('intraday', st && st.skip); _au.checked = !!(st && st.enabled); $('#ia-am').textContent = st && st.enabled ? 'On for today' + (st.armed && st.armed.length ? ': armed ' + st.armed.join(', ') : '') + (st.note ? ' (' + st.note + ')' : '') : ''; };
+    try { showA(await api('/api/intraday/autoarm')); } catch (e) { /* optional */ }
+    _au.onchange = async () => {
+      const want = _au.checked;
+      if (want && !confirm('Auto-trade runs on the server for TODAY only (09:20-14:30 IST), even with this page closed: it arms a buy/sell rule for each Long signal that also passes the daily scan, up to the active-rule limit. In LIVE mode these become real orders when the price reaches Buy at. Turn on?')) { _au.checked = false; return; }
+      try { showA(await api('/api/intraday/autoarm', {enabled: want})); } catch (e) { _au.checked = !want; $('#ia-am').textContent = /404/.test(e.message) ? 'The server is running old code: close every process on port 5000, start the dashboard once, then press Ctrl+F5.' : e.message; }
+    };
+  }
+  Object.keys(_keep).forEach(id => { const e = document.getElementById(id); if (e && _keep[id] !== undefined && _keep[id] !== '') e.value = _keep[id]; });
+  if (_fa && _keep[_fa] !== undefined) { const e = document.getElementById(_fa); if (e) e.focus(); }
+  S.inBusy = false;
+  S.inTimer = setInterval(async () => { if (S.inBusy || document.hidden || !location.hash.startsWith(H ? '#/screener' : '#/intraday')) return; S.inBusy = true; try { await pageIntraday(H); } finally { S.inBusy = false; } }, 5000);
+}
+
+async function pageSwing(H) {
+  clearInterval(S.swTimer);
+  const _key = S.capF === 'F&O' ? 'fno' : 'bk'; if (S.swKey !== _key) { S.swing = null; S.swKey = _key; }
+  const box = PG(H);
+  if (!S.swing) box.innerHTML = '<div class="card empty">Reading daily candles for the swing scan (the first load can take a minute)...</div>';
+  let d = null, err = '';
+  try { d = await api(_key === 'fno' ? '/api/swing?list=fno' : '/api/swing'); S.swing = d; } catch (e) { err = e.message; }
+  if (!d) d = S.swing;
+  if (!d) { box.innerHTML = `<div class="card"><div class="notice n-warn">${esc(/404/.test(err) ? 'The server is running old code: close every process on port 5000, start the dashboard once, then press Ctrl+F5.' : err)}</div></div>`; return; }
+  const f = S.swF || 'All';
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  const chip = s => ({Long: 'ok', Watch: 'wn', Wait: 'mu', Avoid: 'no', Short: 'no', 'Watch short': 'wn'})[s] || 'mu';
+  const cnt = k => d.rows.filter(r => r.signal === k).length;
+  const isFno = r => S.fnoSet && (S.fnoSet.has(r.symbol) || r.ex === 'NSE' || r.ex === 'BSE');
+  const rows = d.rows.filter(r => f === 'All' || r.signal === f || (f === 'Short' && r.short_signal === 'Short') || (f === 'Daily pass' && r.daily_pass) || (f === 'Pattern' && (r.patterns || []).length));
+  const pat = r => (r.patterns || []).map(p => `<div style="font-size:11px"><span class="chip ${p.bias === 'bearish' ? 'no' : 'wn'}" title="entry ${n(p.entry)} stop ${n(p.stop)} target ${n(p.target)}">${esc(p.name)}</span> <span class="mute">${esc(p.status || '')}</span></div>`).join('');
+  const vs = (a, b) => b ? (((a / b) - 1) * 100).toFixed(2) + '%' : '-';
+  const fk = ['All', 'Long', 'Short', 'Watch', 'Wait', 'Avoid', 'Daily pass', 'Pattern'];
+  box.innerHTML = `
+    <div class="card"><h2>Swing auto buy / sell <label style="font-weight:400;font-size:13px;margin-left:12px;cursor:pointer" title="Server-side, today only (09:20-14:30 IST): arms a Swing rule for each Long signal that also passes the daily scan, up to the active-rule limit."><input id="sw-auto" type="checkbox" style="width:auto"> Auto-trade swing Long signals</label><span id="sw-am" class="mute" style="font-size:12px;margin-left:8px"></span></h2>
+      <div class="mute" style="font-size:12px">Uses the same rule engine and the same active-rule list as Intraday (shown above). Swing rules allow a stop up to 12% below the buy price; the scan caps its stop at 1% below entry. Rules still run today only (09:20-15:10 IST) and expire at 15:10, so a swing position is not carried overnight by the app: place the stop yourself if you hold it. Live mode also needs LIVE_TRADING=yes.</div></div>
+    <div class="card"><h2>Swing scan <span class="mute" style="font-weight:400">${esc(d.rows.length ? 'daily candles up to ' + d.rows[0].date : '')} &middot; 10/20 EMA, 50-day average, 20-day range</span> <button id="sw-r" style="float:right">Refresh</button><button id="sw-bt" style="float:right;margin-right:6px" title="Replay these swing rules on about 420 days of your own daily candles for your picks. Read only.">Back test</button></h2>
+      <div id="sw-btbox"></div><details style="margin:6px 0"><summary class="mute" style="cursor:pointer">Exit rule study on 934 stocks (filtered Long signals: RS 80+, breadth 50%+, strong close)</summary><div class="scroll"><table><thead><tr><th>Exit rule (max 10-day hold, 0.2% costs)</th><th class="num">Earlier win %</th><th class="num">Earlier avg %</th><th class="num">Later win %</th><th class="num">Later avg %</th><th class="num">Later 95% low %</th><th class="num">Later 95% high %</th><th>Verdict</th></tr></thead><tbody><tr><td>Stop 2 ATR, target 1.5 ATR</td><td class="num">63.10</td><td class="num">1.71</td><td class="num">57.20</td><td class="num" style="color:var(--good)">0.44</td><td class="num">-0.40</td><td class="num">1.26</td><td><span class="chip wn">Unproven</span></td></tr><tr><td>Stop 3 ATR, target 1.5 ATR</td><td class="num">64.50</td><td class="num">1.88</td><td class="num">58.60</td><td class="num" style="color:var(--good)">0.63</td><td class="num">-0.23</td><td class="num">1.45</td><td><span class="chip wn">Unproven</span></td></tr><tr><td>Stop 1%, target 2R, same day</td><td class="num">12.10</td><td class="num">-0.86</td><td class="num">14.00</td><td class="num" style="color:var(--bad)">-0.80</td><td class="num">-0.92</td><td class="num">-0.67</td><td><span class="chip mu">Loses</span></td></tr><tr><td>Stop 1%, target 2R, held up to 10 days</td><td class="num">12.10</td><td class="num">-0.84</td><td class="num">14.00</td><td class="num" style="color:var(--bad)">-0.79</td><td class="num">-0.92</td><td class="num">-0.65</td><td><span class="chip mu">Loses</span></td></tr><tr><td>Stop 2%, target 2R</td><td class="num">23.80</td><td class="num">-0.78</td><td class="num">23.90</td><td class="num" style="color:var(--bad)">-0.75</td><td class="num">-1.09</td><td class="num">-0.40</td><td><span class="chip mu">Loses</span></td></tr><tr><td>Stop 3%, target 1.5R</td><td class="num">37.40</td><td class="num">-0.48</td><td class="num">30.20</td><td class="num" style="color:var(--bad)">-0.93</td><td class="num">-1.38</td><td class="num">-0.47</td><td><span class="chip mu">Loses</span></td></tr><tr><td>Stop 5%, target 1R</td><td class="num">57.50</td><td class="num">0.50</td><td class="num">47.30</td><td class="num" style="color:var(--bad)">-0.30</td><td class="num">-0.89</td><td class="num">0.29</td><td><span class="chip wn">Unproven</span></td></tr></tbody></table></div><div class="mute" style="font-size:12px">Earlier = first 60% of dates, later = last 40%. Verdict: Loses means the whole 95% range is below zero; Unproven means it includes zero. About 255 filter combinations were searched on one market regime, so treat the best rows as an optimistic ceiling. Historical research, not advice.</div></details>
+      <div class="mute" style="font-size:12px">Long means: the close is above the previous 20-day high, above the 10 EMA, 20 EMA and 50-day average, with volume at least 1.5x the 50-day average (pro-rated while the day is still running). Entry is the 20-day high, stop is 2 ATR below (capped at 1% under entry), T1 is 2R and T2 is 3R. ATR plan is a second, wider plan (stop 3 ATR, target 1.5 ATR, hold up to 10 days); it tested better than the capped stop but is unproven, and it is display only. Quality A means RS 80 or more, market breadth 50% or more and a close in the top quarter of the day's range; set SWING_QUALITY_GATE=on in .env to hold back Long signals that fail it. Short is the mirror image and is information only. Read only: this table places no orders until you press Auto.</div>
+      <div id="swf" style="margin:8px 0">${fk.map(c => `<button class="chip ${f === c ? 'ok' : 'mu'}" data-f="${c}" style="cursor:pointer;margin-right:4px">${c}${c === 'All' ? ' ' + d.rows.length : ['Long', 'Watch', 'Wait', 'Avoid'].includes(c) ? ' ' + cnt(c) : c === 'Short' ? ' ' + d.rows.filter(r => r.short_signal === 'Short').length : c === 'Pattern' ? ' ' + d.rows.filter(r => (r.patterns || []).length).length : ''}</button>`).join('')}</div>
+      <div class="scroll"><table><thead><tr><th>Symbol</th><th>Signal</th><th>Mode</th><th class="num">Last</th><th class="num">Day %</th><th class="num">10 EMA</th><th class="num">20 EMA</th><th class="num">vs 20 EMA</th><th class="num">50 DMA</th><th class="num">vs 50 DMA</th><th>20-day low - high</th><th class="num">RVol</th><th>Quality</th><th title="Wide-stop plan: stop 3 ATR, target 1.5 ATR, hold up to 10 days. Display only.">ATR plan</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">T1</th><th class="num">T2</th><th class="num">Stop dist %</th><th class="num">T1 gain %</th><th>Daily pass</th><th title="Mirror of the long setup. Information only, no order is sent">Short setup</th><th>Patterns</th><th>Reason</th><th>Trade</th></tr></thead>
+      <tbody>${rows.map(r => `<tr title="${esc(r.reason || '')}"><td><b>${esc(r.symbol)}</b>${isFno(r) ? ' <span class="mute" style="font-size:10px">F&amp;O</span>' : ''}</td><td><span class="chip ${chip(r.signal)}">${esc(r.signal)}</span></td><td><span class="chip wn">Swing</span></td>
+        <td class="num"><b data-ltp="${esc(r.symbol)}">${n(r.last)}</b></td><td class="num" style="color:var(${r.day_pct >= 0 ? '--good' : '--bad'})">${r.day_pct ?? '-'}</td>
+        <td class="num">${n(r.ema10)}</td><td class="num">${n(r.ema20)}</td><td class="num" style="color:var(${r.above_ema20 ? '--good' : '--bad'})">${vs(r.last, r.ema20)}</td>
+        <td class="num">${n(r.ma50)}</td><td class="num" style="color:var(${r.above_ma50 ? '--good' : '--bad'})">${vs(r.last, r.ma50)}</td>
+        <td class="mute" style="font-size:12px">${n(r.ll20)} - ${n(r.hh20)} (${esc(String(r.state).replace('_', ' '))})</td><td class="num">${r.rvol ?? '-'}</td>
+        <td class="num">${n(r.entry)}</td><td class="num">${n(r.stop)}</td><td class="num">${n(r.t1)}</td><td class="num">${n(r.t2)}</td><td class="num">${r.risk_pct ?? '-'}%</td><td class="num">${r.entry && r.t1 ? (((r.t1 / r.entry) - 1) * 100).toFixed(2) + '%' : '-'}</td>
+        <td>${r.daily_pass ? `<span class="chip ok">Pass (RS ${r.rs})</span>` : '<span class="mute">-</span>'}</td>
+        <td style="font-size:12px;min-width:170px">${r.short_signal ? `<span class="chip ${chip(r.short_signal)}" title="${esc(r.short_reason || '')}">${esc(r.short_signal)}</span> E ${n(r.s_entry)} S ${n(r.s_stop)} T1 ${n(r.s_t1)}` : '<span class="mute">-</span>'}</td>
+        <td style="min-width:150px">${pat(r) || '<span class="mute">-</span>'}</td>
+        <td class="mute" style="font-size:12px;min-width:220px">${esc(r.reason || '')}</td>
+        <td>${tradeBtns(r.symbol, r.entry, r.stop, r.t1, 'Swing')}${skipBtn(r.symbol, 'swing')}</td></tr>`).join('') || '<tr><td colspan="25" class="mute">Nothing in this filter.</td></tr>'}</tbody></table></div>
+      ${Object.keys(d.errors || {}).length ? `<div class="mute" style="font-size:12px;margin-top:8px">No data for: ${esc(Object.entries(d.errors).map(([k, v]) => k + ' (' + v + ')').join('; '))}</div>` : ''}</div>`;
+  box.querySelectorAll('#swf button').forEach(b => { b.onclick = () => { S.swF = b.dataset.f; pageSwing(H); }; });
+  $('#sw-r').onclick = () => { S.swing = null; pageSwing(H); };
+  $('#sw-bt').onclick = async () => {
+    const bx = $('#sw-btbox'); bx.innerHTML = '<div class="notice">Replaying the rules on about 420 days of candles for up to 30 of your picks. This can take a minute...</div>';
+    try {
+      const r = await api('/api/backtest');
+      const f = v => v == null ? '-' : v;
+      bx.innerHTML = `<div class="scroll"><table><thead><tr><th>Stop cap</th><th>Exit style</th><th class="num">Trades</th><th class="num">Win %</th><th class="num">Avg %</th><th class="num">Avg R</th><th class="num">Profit factor</th><th class="num">Avg win %</th><th class="num">Avg loss %</th><th class="num">Worst %</th><th class="num">Stopped %</th><th class="num">Target %</th><th class="num">Avg days</th><th class="num">Max losing streak</th></tr></thead><tbody>${r.rows.sort((x, y) => x.stop_cap_pct - y.stop_cap_pct || (x.mode < y.mode ? -1 : 1)).map(x => `<tr><td>${x.stop_cap_pct}%</td><td>${x.mode === 'day' ? 'Same day (as the app runs)' : 'Hold up to ' + r.hold_days + ' days'}</td><td class="num">${x.trades}</td><td class="num">${f(x.win_pct)}</td><td class="num" style="color:var(${x.avg_pct >= 0 ? '--good' : '--bad'})">${f(x.avg_pct)}</td><td class="num">${f(x.avg_r)}</td><td class="num">${f(x.profit_factor)}</td><td class="num">${f(x.avg_win_pct)}</td><td class="num">${f(x.avg_loss_pct)}</td><td class="num">${f(x.worst_pct)}</td><td class="num">${f(x.stopped_pct)}</td><td class="num">${f(x.target_pct)}</td><td class="num">${f(x.avg_days)}</td><td class="num">${f(x.max_losing_streak)}</td></tr>`).join('')}</tbody></table></div><div class="mute" style="font-size:12px">${r.symbols} stocks, ${r.days_covered} daily candles each, costs ${r.cost_pct}% per trade. ${esc(r.note)} Few trades means the result is a weak guide.</div>`;
+    } catch (e) { bx.innerHTML = `<div class="notice n-warn">${esc(/404/.test(e.message) ? 'The server is running old code: restart the dashboard, then press Ctrl+F5.' : e.message)}</div>`; }
+  };
+  const _au = $('#sw-auto');
+  const showA = st => { paintSkip('swing', st && st.skip); _au.checked = !!(st && st.enabled); $('#sw-am').textContent = st && st.enabled ? 'On for today' + (st.armed && st.armed.length ? ': armed ' + st.armed.join(', ') : '') + (st.note ? ' (' + st.note + ')' : '') : ''; };
+  try { showA(await api('/api/swing/autoarm')); } catch (e) { /* optional */ }
+  _au.onchange = async () => {
+    const want = _au.checked;
+    if (want && !confirm('Swing auto-trade runs on the server for TODAY only (09:20-14:30 IST), even with this page closed: it arms a Swing buy/sell rule for each Long signal that also passes the daily scan, up to the active-rule limit. In LIVE mode these become real orders when the price reaches Buy at. Turn on?')) { _au.checked = false; return; }
+    try { showA(await api('/api/swing/autoarm', {enabled: want})); } catch (e) { _au.checked = !want; $('#sw-am').textContent = /404/.test(e.message) ? 'The server is running old code: restart the dashboard, then press Ctrl+F5.' : e.message; }
+  };
+  startQuotes();
+  S.swBusy = false;
+  S.swTimer = setInterval(async () => { if (S.swBusy || document.hidden || !location.hash.startsWith(H ? '#/screener' : '#/swing')) return; S.swBusy = true; try { await pageSwing(H); } finally { S.swBusy = false; } }, 60000);
+}
+
+async function iaRules() {
+  const box = $('#ia-list'); if (!box) return;
+  let d; try { d = await api('/api/intraday/rules'); } catch (e) { box.innerHTML = '<div class="mute">' + esc(e.message) + '</div>'; return; }
+  const m = $('#ia-mode'); if (m) { m.textContent = d.mode === 'live' ? (d.live ? 'LIVE: real orders' : 'live mode, but LIVE_TRADING is off: dry') : d.mode === 'dry' ? 'DRY: logs only' : 'OFF'; m.className = 'chip ' + (d.live ? 'no' : 'wn'); }
+  const cls = s => ({ARMED: 'wn', BOUGHT: 'ok', DRY_BOUGHT: 'ok', SOLD: 'ok', DRY_SOLD: 'ok'})[s] || 'mu';
+  const rows = d.rules.slice().reverse();
+  box.innerHTML = rows.length ? `<table><thead><tr><th>Symbol</th><th>State</th><th class="num">Buy at</th><th class="num">Stop</th><th class="num">Sell at</th><th class="num">Last</th><th>Qty</th><th>Latest</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.symbol)}</b><div class="mute" style="font-size:11px">${esc(r.date)}</div></td><td><span class="chip ${cls(r.state)}">${esc(r.state)}</span></td><td class="num">${fmt(r.buy_at)}</td><td class="num">${fmt(r.stop)}</td><td class="num">${fmt(r.sell_at)}</td><td class="num">${r.last ? fmt(r.last) : '-'}</td><td>${r.qty ?? 'by risk'}</td><td class="mute" style="font-size:12px">${esc((r.log || []).slice(-1)[0] || '')}</td><td>${['ARMED', 'DRY_BOUGHT'].includes(r.state) ? `<button class="ia-x" data-id="${esc(r.id)}">Cancel</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="mute">No rules yet.</div>' + (d.window ? '' : '');
+  box.querySelectorAll('.ia-x').forEach(b => { b.onclick = async () => { try { await api('/api/intraday/rules/cancel', {id: b.dataset.id}); } catch (e) { $('#ia-msg').textContent = e.message; } iaRules(); }; });
+}
+
+async function pageCharts() {
+  const st = S.ch = S.ch || {symbol: 'DLF', exch: 'N', tf: '5m'};
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  let wl = [], err = '';
+  try { wl = (await api('/api/watchlist')).items; } catch (e) { err = e.message; }
+  $('#page').innerHTML = `
+    <div class="card"><h2>Watchlist</h2>${err ? `<div class="notice n-warn">${esc(err)}</div>` : ''}
+      <div class="scroll"><table><thead><tr><th>Stock</th><th>Exch</th><th class="num">Price</th><th class="num">Change</th><th></th></tr></thead><tbody>
+      ${wl.map(i => `<tr><td><b>${esc(i.symbol)}</b>${i.error ? ` <span class="mute" title="${esc(i.error)}">!</span>` : ''}</td><td>${i.exch === 'B' ? 'BSE' : 'NSE'}</td><td class="num">${n(i.ltp)}</td><td class="num" style="color:var(${(i.chg || 0) >= 0 ? '--good' : '--bad'})">${i.chg == null ? '-' : i.chg + '%'}</td>
+        <td><button class="w-c" data-s="${esc(i.symbol)}" data-x="${i.exch}">Chart</button> <button class="w-r" data-s="${esc(i.symbol)}" data-x="${i.exch}">Remove</button></td></tr>`).join('')}
+      </tbody></table></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="w-s" placeholder="Symbol" style="width:140px"><select id="w-x"><option value="N">NSE</option><option value="B">BSE</option></select><button id="w-a">Add</button></div></div>
+    <div class="card"><h2><span id="c-t"></span> <span style="float:right"><button class="tf" data-t="1m">1m</button> <button class="tf" data-t="5m">5m</button> <button class="tf" data-t="15m">15m</button></span></h2>
+      <div id="c-m" class="mute" style="font-size:12px"></div>
+      <canvas id="c-cv" width="1100" height="420" style="width:100%;max-width:1100px"></canvas>
+      <div style="display:flex;gap:8px;margin-top:8px"><button id="c-b" style="background:#0a8f6a;color:#fff">B Buy</button><button id="c-s" style="background:#d13b4f;color:#fff">S Sell</button><span class="mute" id="c-o"></span></div>
+      <div class="mute" style="font-size:12px;margin-top:6px">Buy: intraday LIMIT just above the price, sized from your risk rule, stop under the last 10 bars' low, trailing stop after the fill. Sell: sells what you hold in this stock. NSE only; BSE charts are view only.</div></div>`;
+  const draw = async () => {
+    $('#c-t').textContent = `${st.symbol} ${st.exch === 'B' ? 'BSE' : 'NSE'} - ${st.tf}`;
+    document.querySelectorAll('.tf').forEach(b => b.style.fontWeight = b.dataset.t === st.tf ? '700' : '400');
+    let d; try { d = await api('/api/chart_tf?symbol=' + encodeURIComponent(st.symbol) + '&exch=' + st.exch + '&tf=' + st.tf); } catch (e) { $('#c-m').textContent = e.message; return; }
+    const cv = $('#c-cv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, P = 50, B = d.bars;
+    g.clearRect(0, 0, W, H);
+    const hi = Math.max(...B.map(b => b.h)), lo = Math.min(...B.map(b => b.l)), vm = Math.max(...B.map(b => b.v)) || 1;
+    const y = v => 10 + (hi - v) / (hi - lo || 1) * (H - 90), x = i => P + (i + 0.5) * (W - P - 10) / B.length, bw = Math.max(2, (W - P - 10) / B.length * 0.7);
+    g.font = '11px sans-serif'; g.fillStyle = '#888'; g.strokeStyle = '#ddd';
+    for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g.beginPath(); g.moveTo(P, y(v)); g.lineTo(W - 10, y(v)); g.stroke(); g.fillText(v.toFixed(2), 2, y(v) + 4); }
+    B.forEach((b, i) => {
+      const up = b.c >= b.o; g.strokeStyle = g.fillStyle = up ? '#0a8f6a' : '#d13b4f';
+      g.beginPath(); g.moveTo(x(i), y(b.h)); g.lineTo(x(i), y(b.l)); g.stroke();
+      g.fillRect(x(i) - bw / 2, Math.min(y(b.o), y(b.c)), bw, Math.max(1, Math.abs(y(b.o) - y(b.c))));
+      g.globalAlpha = 0.3; g.fillRect(x(i) - bw / 2, H - 5 - b.v / vm * 60, bw, b.v / vm * 60); g.globalAlpha = 1;
+    });
+    const line = (key, col) => { g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); let s = false; B.forEach((b, i) => { if (b[key] == null) return; s ? g.lineTo(x(i), y(b[key])) : (g.moveTo(x(i), y(b[key])), s = true); }); g.stroke(); g.lineWidth = 1; };
+    line('vwap', '#e08a00'); line('ema10', '#3b6fd1'); line('ema20', '#8b5cf6');
+    g.fillStyle = '#e08a00'; g.fillText('VWAP', P + 6, 14); g.fillStyle = '#3b6fd1'; g.fillText('EMA10', P + 50, 14); g.fillStyle = '#8b5cf6'; g.fillText('EMA20', P + 100, 14);
+    (d.patterns || []).forEach(q => { const cc = q.bias === 'bearish' ? '#d13b4f' : '#0ea5b7'; g.strokeStyle = g.fillStyle = cc; g.lineWidth = 1.5;
+      q.lines.forEach(s2 => { if (s2[1] < lo || s2[1] > hi || s2[3] < lo || s2[3] > hi) return; g.beginPath(); g.moveTo(x(s2[0]), y(s2[1])); g.lineTo(x(s2[2]), y(s2[3])); g.stroke(); g.fillText(s2[4], x(s2[0]) + 2, y(s2[1]) - 5); });
+      [[q.trigger, 'Trigger'], [q.stop, 'Stop'], [q.target, 'Target']].forEach(([v, lab], k) => { if (v == null || v < lo || v > hi) return; g.setLineDash([4, 4]); g.globalAlpha = .6; g.beginPath(); g.moveTo(P, y(v)); g.lineTo(W - 10, y(v)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; g.fillText(q.name + ' ' + lab + ' ' + v, W - 190, y(v) - 3); });
+      g.lineWidth = 1; });
+    if ((d.patterns || []).length) { g.fillStyle = '#0ea5b7'; g.fillText('Pattern: ' + d.patterns.map(q => q.name + ' (' + q.state + ')').join(', '), P + 150, 14); }
+    const l = B[B.length - 1]; $('#c-m').textContent = `Last ${l.t.slice(0, 16)}  O ${n(l.o)} H ${n(l.h)} L ${n(l.l)} C ${n(l.c)}  VWAP ${n(l.vwap)}  EMA10 ${n(l.ema10)}  EMA20 ${n(l.ema20)}  ${d.can_trade ? '' : '(BSE: view only)'}  Mode: ${d.mode}`;
+  };
+  document.querySelectorAll('.tf').forEach(b => b.onclick = () => { st.tf = b.dataset.t; draw(); });
+  document.querySelectorAll('.w-c').forEach(b => b.onclick = () => { st.symbol = b.dataset.s; st.exch = b.dataset.x; draw(); });
+  document.querySelectorAll('.w-o').forEach(b => b.onclick = () => { S.opt = Object.assign(S.opt || {cp: 'CE', expiry: ''}, {symbol: b.dataset.s, exch: b.dataset.x}); location.hash = '#/options'; });
+  document.querySelectorAll('.w-r').forEach(b => b.onclick = async () => { await api('/api/watchlist', {symbol: b.dataset.s, exch: b.dataset.x, remove: true}); pageCharts(); });
+  $('#w-a').onclick = async () => { try { await api('/api/watchlist', {symbol: $('#w-s').value, exch: $('#w-x').value}); pageCharts(); } catch (e) { $('#c-o').textContent = e.message; } };
+  $('#c-b').onclick = async () => {
+    if (!confirm(`Buy ${st.symbol} now? Intraday limit just above the price, sized from your risk rule, stop under the recent low.`)) return;
+    try { const r = await api('/api/chart/buy', {symbol: st.symbol, exch: st.exch, tf: st.tf}); $('#c-o').textContent = `${r.message} (qty ${r.qty}, limit ${r.limit}, stop ${r.stop})`; } catch (e) { $('#c-o').textContent = e.message; }
+  };
+  $('#c-s').onclick = async () => {
+    if (!confirm(`Sell what you hold in ${st.symbol} at market?`)) return;
+    try { const r = await api('/api/quick/sell', {symbol: st.symbol}); $('#c-o').textContent = r.message; } catch (e) { $('#c-o').textContent = e.message; }
+  };
+  draw();
+  clearInterval(S.chTimer); S.chTimer = setInterval(() => { if (location.hash.startsWith('#/charts') && !document.hidden) draw(); }, 30000);
+}
+
+async function pageOptions() {
+  const st = S.opt = S.opt || {symbol: 'RELIANCE', exch: 'N', cp: 'CE', expiry: ''};
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  let d = null, err = '', lg = null;
+  try { d = await api('/api/options/atm?symbol=' + encodeURIComponent(st.symbol) + '&exch=' + st.exch + '&cp=' + st.cp + (st.expiry ? '&expiry=' + encodeURIComponent(st.expiry) : '')); } catch (e) { err = e.message; }
+  try { lg = await api('/api/options/log'); } catch (e) { lg = null; }
+  const rows = d ? d.levels.map(l => `<tr class="${l.label === 'ATM' ? 'hl' : ''}"><td><b>${esc(l.label)}</b></td><td class="num">${n(l.strike)}</td><td>${esc(l.money || '')}</td><td class="num">${n(l.premium)}</td><td class="num">${n(l.lot)}</td><td class="num">${n(l.cost_per_lot)}</td><td><button class="opt-b" data-l="${esc(l.label)}" ${l.premium == null ? 'disabled title="No live premium for this strike"' : ''}>Buy 1 lot</button></td></tr>`).join('') : '';
+  $('#page').innerHTML = `
+    <div class="notice n-warn"><b>Options auto: ${esc(lg ? lg.mode : '-')}.</b> Spot, ATM, ITM and OTM are worked out from the live price and the listed strikes. The auto engine buys ${esc(lg ? lg.money : 'ATM')} ${lg ? '' : ''}calls or puts from F&amp;O signals (dry-run unless OPT_AUTO=live and LIVE_TRADING=yes). Long options only; a 0.5% stop-loss and a 2% take profit go on after the fill.</div>
+    <div class="card"><h2>Options strike ladder</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span id="o-wl"></span><input id="o-s" value="${esc(st.symbol)}" style="width:140px" placeholder="Symbol">
+        <select id="o-x"><option value="N" ${st.exch === 'N' ? 'selected' : ''}>NSE</option><option value="B" ${st.exch === 'B' ? 'selected' : ''}>BSE</option></select>
+        <select id="o-c"><option ${st.cp === 'CE' ? 'selected' : ''}>CE</option><option ${st.cp === 'PE' ? 'selected' : ''}>PE</option></select>
+        <input id="o-e" value="${esc(st.expiry)}" style="width:130px" placeholder="Expiry YYYY-MM-DD (optional)">
+        <button id="o-go">Load</button><span id="o-m" class="mute"></span></div>
+      ${err ? `<div class="notice n-warn" style="margin-top:8px">${esc(err)}</div>` : ''}
+      ${d && d.premium_note ? `<div class="notice n-warn" style="margin-top:8px">${esc(d.premium_note)}</div>` : ''}
+      ${d ? `<p class="mute">Spot <b>${n(d.spot)}</b> &middot; expiry ${esc(d.expiry)} &middot; strike step ${n(d.step)}</p>
+      <div class="scroll"><table><thead><tr><th>Level</th><th class="num">Strike</th><th>Moneyness</th><th class="num">Premium</th><th class="num">Lot</th><th class="num">Cost / lot</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    </div>
+    <div class="card"><h2>Paste an option chain</h2>
+      <textarea id="p-t" rows="5" style="width:100%" placeholder="Paste the chain copied from the broker page"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input id="p-l" placeholder="Lot size" style="width:100px"><input id="p-sp" placeholder="Spot (optional)" style="width:130px"><button id="p-go">Work out ATM / ITM / OTM</button></div><div id="p-o"></div></div>
+    <div class="card"><h2>Auto option trades</h2>${lg && lg.log.length ? `<div class="scroll"><table><thead><tr><th>Time</th><th>Contract</th><th class="num">Spot</th><th class="num">Premium</th><th class="num">Qty</th><th class="num">Stop</th><th>Result</th></tr></thead><tbody>${lg.log.map(r => `<tr><td>${esc((r.time || '').replace('T', ' ').slice(0, 19))}</td><td>${esc(r.contract || r.symbol || '')}</td><td class="num">${n(r.spot)}</td><td class="num">${n(r.limit || r.premium)}</td><td class="num">${n(r.qty)}</td><td class="num">${n(r.stop)}</td><td>${esc(r.message || r.result || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No automatic option trades yet.</div>'}</div>`;
+  api('/api/watchlist').then(w => { const el = $('#o-wl'); if (!el) return; el.innerHTML = [...new Map(w.items.map(i => [i.symbol + i.exch, i])).values()].map(i => `<button class="o-chip" data-s="${esc(i.symbol)}" data-x="${i.exch}">${esc(i.symbol)} ${i.exch === 'B' ? 'BSE' : 'NSE'}</button>`).join(' '); document.querySelectorAll('.o-chip').forEach(b => b.onclick = () => { st.symbol = b.dataset.s; st.exch = b.dataset.x; pageOptions(); }); }).catch(() => {});
+  $('#o-go').onclick = () => { st.symbol = $('#o-s').value.trim().toUpperCase(); st.exch = $('#o-x').value; st.cp = $('#o-c').value; st.expiry = $('#o-e').value.trim(); pageOptions(); };
+  $('#p-go').onclick = async () => {
+    try {
+      const r = await api('/api/options/paste', {text: $('#p-t').value, lot: $('#p-l').value, spot: $('#p-sp').value});
+      const t = cp => `<table><thead><tr><th>${cp}</th><th class="num">Strike</th><th class="num">Premium</th><th class="num">Cost / lot</th></tr></thead><tbody>${r[cp].map(l => `<tr><td>${esc(l.label)}</td><td class="num">${n(l.strike)}</td><td class="num">${n(l.premium)}</td><td class="num">${n(l.cost_per_lot)}</td></tr>`).join('')}</tbody></table>`;
+      $('#p-o').innerHTML = `<p class="mute">ATM is taken from spot ${n(r.spot)}${r.future ? ' (future ' + n(r.future) + ')' : ''}</p>${t('CE')}${t('PE')}`;
+    } catch (e) { $('#p-o').textContent = e.message; }
+  };
+  document.querySelectorAll('.opt-b').forEach(b => b.onclick = async () => {
+    const l = d.levels.find(x => x.label === b.dataset.l);
+    if (!confirm(`Buy 1 lot of ${st.symbol} ${l.strike} ${st.cp} (${l.label}) at about Rs${n(l.premium)}? Mode: ${d.mode}. Cost about Rs${n(l.cost_per_lot)}.`)) return;
+    try { const r = await api('/api/options/order', {symbol: st.symbol, exch: st.exch, cp: st.cp, expiry: d.expiry, level: l.label, lots: 1}); $('#o-m').textContent = r.message; pageOptions(); }
+    catch (e) { $('#o-m').textContent = e.message; }
+  });
+}
+
+async function pageArchive() {
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  let fl = [];
+  try { fl = (await api('/api/archive')).files; } catch (e) { $('#page').innerHTML = `<div class="card"><div class="notice n-warn">${esc(e.message)}</div></div>`; return; }
+  const st = S.arch = S.arch || {};
+  if (!st.name || !fl.some(f => f.name === st.name)) st.name = fl.length ? fl[0].name : '';
+  st.q = st.q || ''; st.sort = st.sort || 'turnover';
+  let v = null, err = '';
+  if (st.name) { try { v = await api('/api/archive/view?name=' + encodeURIComponent(st.name) + '&q=' + encodeURIComponent(st.q) + '&sort=' + st.sort + '&limit=100'); } catch (e) { err = e.message; } }
+  const labels = {bse_eq: 'BSE equity', bse_fo_legacy: 'BSE F&O (legacy)', bcx: 'BSE commodity (BCX)'};
+  let head = '', body = '';
+  if (v && v.kind === 'bse_eq') {
+    head = '<tr><th>Code</th><th>Name</th><th>Grp</th><th>Close</th><th>Chg %</th><th>Qty</th><th>Turnover</th></tr>';
+    body = v.rows.map(r => `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.grp)}</td><td>${n(r.close)}</td><td class="${r.chg >= 0 ? 'up' : 'dn'}">${n(r.chg)}</td><td>${n(r.qty)}</td><td>${n(r.turnover)}</td></tr>`).join('');
+  } else if (v && v.kind === 'bse_fo_legacy') {
+    head = '<tr><th>Contract</th><th>Type</th><th>Expiry</th><th>Strike</th><th>Open</th><th>High</th><th>Low</th><th>Contracts</th><th>OI</th><th>OI chg</th></tr>';
+    body = v.rows.map(r => `<tr><td>${esc(r.sym)}</td><td>${esc(r.ot || (r.tp === 'IF' ? 'FUT' : ''))}</td><td>${esc(r.exp)}</td><td>${n(r.strike)}</td><td>${n(r.open)}</td><td>${n(r.high)}</td><td>${n(r.low)}</td><td>${n(r.contracts)}</td><td>${n(r.oi)}</td><td>${n(r.oi_chg)}</td></tr>`).join('');
+  } else if (v) {
+    head = '<tr><th>Date</th><th>Type</th><th>Symbol</th><th>Expiry</th><th>Strike</th><th>CE/PE</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Qty</th><th>OI</th><th>Unit</th></tr>';
+    body = v.rows.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.type)}</td><td>${esc(r.sym)}</td><td>${esc(r.exp)}</td><td>${n(r.strike)}</td><td>${esc(r.ot)}</td><td>${n(r.open)}</td><td>${n(r.high)}</td><td>${n(r.low)}</td><td>${n(r.close)}</td><td>${n(r.qty)}</td><td>${n(r.oi)}</td><td>${esc(r.unit)}</td></tr>`).join('');
+  }
+  $('#page').innerHTML = `<div class="card"><h2>Archive</h2>
+    <p class="muted">Old exchange files, kept apart from the Minervini scan. The legacy BSE F&O file is also loaded into the BSE F&O tab for its date.</p>
+    <div class="row">
+      <select id="arf">${fl.map(f => `<option value="${esc(f.name)}" ${f.name === st.name ? 'selected' : ''}>${esc(f.date)} - ${esc(labels[f.kind] || f.kind)} (${esc(f.name)})</option>`).join('')}</select>
+      <input id="arq" placeholder="Search name / symbol / code" value="${esc(st.q)}">
+      <select id="ars"><option value="turnover">Top turnover</option><option value="gain">Top gainers</option><option value="loss">Top losers</option><option value="qty">Top volume</option></select>
+      <input type="file" id="aru" accept=".csv"><button id="arb" class="btn">Upload</button>
+    </div>
+    <div id="arm" class="muted"></div>
+    ${err ? `<div class="notice n-warn">${esc(err)}</div>` : ''}
+    ${v && v.note ? `<div class="notice n-warn">${esc(v.note)}</div>` : ''}
+    ${v ? `<p class="muted">${v.matched} of ${v.total} rows, showing ${v.shown}.</p><div style="overflow:auto;max-height:560px"><table>${head}${body}</table></div>` : '<div class="empty">No archive files yet. Upload one.</div>'}
+  </div>`;
+  $('#ars').value = st.sort;
+  $('#arf').onchange = e => { st.name = e.target.value; pageArchive(); };
+  $('#ars').onchange = e => { st.sort = e.target.value; pageArchive(); };
+  $('#arq').onkeydown = e => { if (e.key === 'Enter') { st.q = e.target.value; pageArchive(); } };
+  $('#arb').onclick = async () => {
+    const f = $('#aru').files[0]; if (!f) { $('#arm').textContent = 'Choose a file first.'; return; }
+    const fd = new FormData(); fd.append('file', f);
+    try {
+      const r = await fetch('/api/archive/upload', {method: 'POST', headers: {'X-Requested-With': 'fetch'}, body: fd});
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Upload failed');
+      st.name = ''; pageArchive();
+    } catch (e) { $('#arm').textContent = e.message; }
+  };
+}
+
+async function pageCommodity() {
+  $('#page').innerHTML = '<div class="card empty">Reading commodity candles from 5paisa (first load takes a few seconds)...</div>';
+  let d = null, lg = null, err = '';
+  try { d = await api('/api/commodity' + (S.coRefresh ? '?refresh=1' : '')); } catch (e) { err = e.message; }
+  S.coRefresh = false;
+  try { lg = await api('/api/commodity/log'); } catch (e) { lg = null; }
+  if (!d) { $('#page').innerHTML = `<div class="card"><div class="notice n-warn">${esc(err)}</div></div>`; return; }
+  const n = v => v == null ? '-' : Number(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  const ok = d.rows.filter(r => r.pass_);
+  const map = {}; d.rows.filter(r => !r.error).forEach(r => { map[r.key] = {symbol: r.key, entry: r.swing.entry, stop: r.swing.stop, t1: r.swing.t1, t2: r.swing.t2}; });
+  $('#page').innerHTML = `
+    <div class="notice n-warn"><b>Mode: ${esc(d.mode)}.</b> The auto engine only logs "would buy" signals and sends nothing. The Buy / Sell buttons place a single 1-lot LIMIT order by hand, and only when LIVE_TRADING=yes (otherwise dry-run). No stop-loss is placed.</div>
+    <div class="card"><h2>NSE commodity futures <span class="mute" style="font-weight:400">${ok.length} of ${d.rows.length} pass the relaxed trend read &middot; candles from ${esc(d.exch)} &middot; max ${d.max_lots} lot(s)</span> <button id="co-r" style="float:right">Rescan</button></h2>
+      <div class="mute" style="font-size:12px">Front-month contracts only. A contract is too short-lived for a 200-day average, so the read is: above the 50-day (or 20-day) average, within 15% of the high, 20% above the low. Lots come from your risk rule, the SPAN margin per lot (half of your margin at most) and the lot cap.</div>
+      <div class="scroll"><table><thead><tr><th>Contract</th><th>Daily</th><th>Chart</th><th>Formation</th><th>Candlestick (5d)</th><th>Patterns formed</th><th class="num">Close</th><th class="num">Swing entry</th><th class="num">Stop</th><th class="num">T1</th><th class="num">T2</th><th class="num">Intraday entry</th><th class="num">Stop</th><th class="num">T1</th><th class="num">Lots</th><th class="num">Margin/lot</th><th>Trade (1 lot)</th></tr></thead>
+      <tbody>${d.rows.map(r => r.error ? `<tr><td><b>${esc(r.symbol)}</b><div class="mute">${esc(r.expiry)}</div></td><td colspan="16" class="mute">${esc(r.error)}</td></tr>` : `<tr><td><b>${esc(r.symbol)}</b><div class="mute">${esc(r.expiry)}</div></td>
+        <td><span class="chip ${r.pass_ ? 'ok' : 'wn'}" title="${esc((r.failed || []).join(', '))}">${r.pass_ ? 'Pass' : 'Fail'}</span></td>${fnoCells(r.key)}
+        <td style="font-size:12px">${(r.candles || []).length ? (r.candles || []).map(c => `<div style="color:var(${c.bias === 'bullish' ? '--good' : c.bias === 'bearish' ? '--bad' : '--mute'})" title="${esc(c.date)}">${c.bias === 'bullish' ? '&#9650;' : c.bias === 'bearish' ? '&#9660;' : '&#9679;'} ${esc(c.name)} <span class="mute">${esc(c.date.slice(5))}</span></div>`).join('') : '<span class="mute">-</span>'}</td>
+        <td style="font-size:12px;min-width:150px">${(r.patterns || []).length ? r.patterns.map(q => `<div title="${esc(q.bias + ', ' + q.state + ': trigger ' + n(q.trigger) + (q.stop != null ? ', stop ' + n(q.stop) : '') + (q.target != null ? ', target ' + n(q.target) : ''))}"><span class="chip ${q.bias === 'bearish' ? 'no' : q.state === 'breakout' ? 'ok' : 'mu'}">${esc(q.name)}</span> ${esc(q.state)}</div>`).join('') : '<span class="mute">None formed</span>'}</td>
+        <td class="num">${n(r.close)}</td><td class="num">${n(r.swing.entry)}</td><td class="num">${n(r.swing.stop)}</td><td class="num">${n(r.swing.t1)}</td><td class="num">${n(r.swing.t2)}</td>
+        <td class="num">${n(r.intraday.entry)}</td><td class="num">${n(r.intraday.stop)}</td><td class="num">${n(r.intraday.t1)}</td>
+        <td class="num">${r.size_swing ? r.size_swing.lots : '-'}</td><td class="num">${r.size_swing ? n(r.size_swing.margin_per_lot) : '-'}</td><td>${futBtns('commodity', r.symbol, r.expiry)}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h2>Dry-run signals</h2>${lg && lg.log.length ? `<div class="scroll"><table><thead><tr><th>Date</th><th>Time</th><th>Contract</th><th class="num">Price</th><th class="num">Limit</th><th class="num">Stop</th><th class="num">T1</th><th class="num">Lots</th><th>Why</th><th>Sent</th></tr></thead><tbody>${lg.log.map(x => `<tr><td>${esc(x.day)}</td><td>${esc(x.time)}</td><td><b>${esc(x.symbol)}</b> ${esc(x.expiry)}</td><td class="num">${n(x.ltp)}</td><td class="num">${n(x.limit)}</td><td class="num">${n(x.stop)}</td><td class="num">${n(x.t1)}</td><td class="num">${x.lots ?? '-'}</td><td class="mute">${esc(x.why)}</td><td>${x.sent ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="mute">No signals yet. A contract that passes the daily read and crosses its trigger during market hours is logged here.</div>'}</div>`;
+  $('#co-r').onclick = () => { S.coRefresh = true; pageCommodity(); };
+  fnoCharts($('#page'), map);
+}
+
+async function pageSpan() {
+  const st = S.sp || (S.sp = {cc: 'CRUDEOIL', rows: [{kind: 'FUT', expiry: '', strike: '', lots: 1}], res: null});
+  $('#page').innerHTML = '<div class="card empty">Loading SPAN file (first load takes a few seconds)...</div>';
+  let info = null, con = null, err = '';
+  try { info = await api('/api/span'); } catch (e) { err = e.message; }
+  if (info) {
+    if (!info.commodities.includes(st.cc)) st.cc = info.commodities[0];
+    try { con = await api('/api/span/contracts?cc=' + encodeURIComponent(st.cc)); } catch (e) { err = e.message; }
+  }
+  const expFor = k => !con ? [] : (k === 'FUT' ? con.futures : Object.keys(con.options));
+  const strikesFor = (k, e) => (con && con.options[e] ? con.options[e][k] : []) || [];
+  st.rows.forEach(r => { const ex = expFor(r.kind); if (!ex.includes(r.expiry)) r.expiry = ex[0] || ''; if (r.kind !== 'FUT') { const ks = strikesFor(r.kind, r.expiry); if (!ks.includes(+r.strike)) r.strike = ks[Math.floor(ks.length / 2)] ?? ''; } });
+  const R = st.res;
+  $('#page').innerHTML = `
+    <div class="card"><h2>SPAN margin estimate ${info ? `<span class="mute" style="font-weight:400">${esc(info.file)} · ${esc(info.date)} ${info.final ? '(final)' : '(intraday)'}</span>` : ''}</h2>
+      ${err ? `<div class="notice n-warn">${esc(err)}</div>` : ''}
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">
+        <input type="file" id="sp-file" multiple accept=".spn" aria-label="SPAN files" style="max-width:340px">
+        <button class="chip mu" id="sp-up" style="cursor:pointer">Upload</button><span id="sp-msg" class="mute" style="font-size:12px"></span>
+      </div>
+      <p class="mute" style="margin:0;font-size:12px">Upload nsccl_o.YYYYMMDD.i01 to i09 (intraday) or .s (final) files. The newest file by its own timestamp is used.</p>
+    </div>
+    ${info ? `<div class="card"><h2>Positions</h2>
+      <div style="margin-bottom:8px"><label for="sp-cc" style="display:inline">Commodity </label><select id="sp-cc">${info.commodities.map(c => `<option ${c === st.cc ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div id="sp-rows">${st.rows.map((r, i) => `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px" data-i="${i}">
+        <select class="sk" aria-label="Type"><option value="FUT" ${r.kind === 'FUT' ? 'selected' : ''}>Future</option><option value="CE" ${r.kind === 'CE' ? 'selected' : ''}>Call</option><option value="PE" ${r.kind === 'PE' ? 'selected' : ''}>Put</option></select>
+        <select class="se" aria-label="Expiry">${expFor(r.kind).map(e => `<option ${e === r.expiry ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+        ${r.kind === 'FUT' ? '' : `<select class="ss" aria-label="Strike">${strikesFor(r.kind, r.expiry).map(k => `<option ${+r.strike === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`}
+        <input class="sl" type="number" step="1" value="${esc(r.lots)}" style="width:90px" aria-label="Lots, negative to sell" title="Lots: positive to buy, negative to sell">
+        <button class="sm sx" type="button" aria-label="Remove">Remove</button></div>`).join('')}</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="chip mu" id="sp-add" style="cursor:pointer">Add position</button><button class="primary" id="sp-go" type="button">Calculate</button><span class="mute" style="font-size:12px">Lots: positive = buy, negative = sell.</span></div>
+      <div id="sp-err" class="notice n-bad" style="display:none;margin-top:10px"></div>
+    </div>
+    ${R ? `<div class="card"><h2>Result for ${esc(R.commodity)}</h2>
+      <div style="font-size:22px;font-weight:700;margin:4px 0">Rs ${fmt(R.span_margin)} <span class="mute" style="font-size:13px;font-weight:400">SPAN margin (${esc(R.binding)})</span></div>
+      <div class="scroll"><table><tbody>
+        <tr><td>Scanning risk</td><td class="num">${fmt(R.scanning_risk)}</td></tr>
+        <tr><td>Calendar spread charge</td><td class="num">${fmt(R.spread_charge)}</td></tr>
+        <tr><td>Short option minimum</td><td class="num">${fmt(R.short_option_minimum)}</td></tr>
+        <tr><td>Premium you pay (bought options)</td><td class="num">${fmt(R.premium_to_pay)}</td></tr>
+        <tr><td>Premium you receive (sold options)</td><td class="num">${fmt(R.premium_to_receive)}</td></tr></tbody></table></div>
+      ${R.spreads.length ? `<p class="mute" style="font-size:12px">Spreads matched: ${R.spreads.map(s => esc(s.from) + ' / ' + esc(s.to) + ' x' + s.units + ' = ' + fmt(s.charge)).join('; ')}</p>` : ''}
+      ${R.notes.map(n => `<p class="mute" style="font-size:12px;margin:4px 0">${esc(n)}</p>`).join('')}
+    </div>` : ''}` : ''}`;
+  if (!info) { $('#sp-up').onclick = spUpload; return; }
+  const read = () => document.querySelectorAll('#sp-rows > div').forEach(d => { const r = st.rows[+d.dataset.i]; r.kind = d.querySelector('.sk').value; r.expiry = d.querySelector('.se').value; const s = d.querySelector('.ss'); r.strike = s ? +s.value : ''; r.lots = d.querySelector('.sl').value; });
+  document.querySelectorAll('#sp-rows select, #sp-rows input').forEach(el => el.onchange = () => { read(); pageSpan(); });
+  document.querySelectorAll('.sx').forEach(b => b.onclick = () => { read(); st.rows.splice(+b.parentElement.dataset.i, 1); st.res = null; pageSpan(); });
+  $('#sp-cc').onchange = e => { st.cc = e.target.value; st.rows = [{kind: 'FUT', expiry: '', strike: '', lots: 1}]; st.res = null; pageSpan(); };
+  $('#sp-add').onclick = () => { read(); st.rows.push({kind: 'FUT', expiry: '', strike: '', lots: 1}); pageSpan(); };
+  $('#sp-go').onclick = async () => {
+    read(); const e = $('#sp-err'); e.style.display = 'none';
+    try { st.res = await api('/api/span/calc', {commodity: st.cc, positions: st.rows.map(r => ({kind: r.kind, expiry: r.expiry, strike: r.strike === '' ? null : r.strike, lots: r.lots}))}); pageSpan(); }
+    catch (x) { e.textContent = x.message; e.style.display = 'block'; }
+  };
+  $('#sp-up').onclick = spUpload;
+}
+async function spUpload() {
+  const fs = $('#sp-file').files, m = $('#sp-msg'); m.style.color = '';
+  if (!fs.length) { m.textContent = 'Choose files first.'; return; }
+  m.textContent = 'Uploading and checking (large files, please wait)...';
+  const fd = new FormData(); for (const f of fs) fd.append('file', f);
+  try {
+    const r = await fetch('/api/span/upload', {method: 'POST', headers: {'X-Requested-With': 'fetch'}, body: fd});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && !j.errors) throw new Error(j.error || 'HTTP ' + r.status);
+    await pageSpan();
+    const t = (j.saved || []).length + ' saved' + ((j.errors || []).length ? '. Refused: ' + j.errors.map(x => x.name + ' (' + x.error + ')').join('; ') : '.');
+    $('#sp-msg').textContent = t; if ((j.errors || []).length) $('#sp-msg').style.color = 'var(--bad)';
+  } catch (e) { m.style.color = 'var(--bad)'; m.textContent = e.message; }
+}
+
+boot();
+</script>
+</body>
+</html>

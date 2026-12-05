@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tapetide + Charts Desk</title>
+<style>
+:root{color-scheme:dark;--bg:#050508;--pn:#0a0a0e;--bd:#1f1f29;--tx:#f2f2f5;--mu:#8a8a99;--up:#3ddc84;--dn:#ff5c5c;--or:#f08a0b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+header{padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+h1{margin:0;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--or)}
+.m{color:var(--mu)}
+.wrap{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 96px)}
+#side{border-right:1px solid var(--bd);background:var(--pn);display:flex;flex-direction:column;min-height:0}
+#q{margin:8px;padding:6px 8px;background:#12121a;color:var(--tx);border:1px solid var(--bd);border-radius:4px;font:inherit}
+#fl{margin:0 8px 6px;display:flex;gap:6px;flex-wrap:wrap}
+#fl button{background:#12121a;color:var(--mu);border:1px solid var(--bd);border-radius:4px;padding:1px 8px;font:inherit;cursor:pointer}
+#fl button.on{color:var(--tx);border-color:var(--or)}
+#list{overflow:auto;flex:1}
+#list table{width:100%;border-collapse:collapse}
+#list th{position:sticky;top:0;background:var(--pn);text-align:left;padding:6px 8px;color:var(--mu);font-weight:400;border-bottom:1px solid var(--bd)}
+#list td{padding:4px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+#list tr{cursor:pointer}#list tr:hover{background:#14141c}#list tr.sel{background:#1b1b26}
+.pill{display:inline-block;min-width:34px;text-align:center;border-radius:4px;padding:0 6px;font-weight:700;color:#05050a}
+#main{padding:14px 18px;overflow:auto}
+.top{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.big{font-size:34px;font-weight:700;line-height:1}.px{font-size:22px}
+.pil{display:grid;grid-template-columns:110px 150px 36px;gap:4px 8px;align-items:center}
+.bar{height:8px;background:#1a1a24;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%}
+.flag{display:inline-block;border:1px solid var(--dn);color:var(--dn);border-radius:4px;padding:0 6px;margin:0 4px 4px 0;font-size:11px}
+canvas{display:block;background:#07070b;border:1px solid var(--bd);border-radius:6px}
+.fii{margin:8px 0 12px;padding:8px 10px;border:1px solid var(--bd);border-radius:6px;background:var(--pn)}
+.fii table{border-collapse:collapse}.fii td,.fii th{padding:1px 10px 1px 0;text-align:right;font-weight:400}.fii th{color:var(--mu)}
+.fii .w{color:var(--or);font-size:11px;margin-top:4px}
+#info{margin-top:6px;min-height:20px}.up{color:var(--up)}.dn{color:var(--dn)}
+footer{padding:8px 16px;border-top:1px solid var(--bd);color:var(--mu);font-size:11px}
+</style></head><body>
+<header><h1>Tapetide score + chart desk</h1><div class="m" id="stamp"></div></header>
+<div class="wrap"><div id="side"><input id="q" placeholder="Search symbol..." autocomplete="off"><div id="fl"></div><div id="list"></div></div><div id="main"></div></div>
+<footer>Decision-support only. Tapetide is not a SEBI-registered research analyst or investment adviser; its score is data analysis, not investment advice, and bands are coarse (a 1-3 point gap is noise). Candles come from NSE daily files and are not adjusted for splits or bonuses. Read-only page: no orders, no entry or stop levels. Keys: Up/Down to step through the list.</footer>
+<script src="data.js"></script>
+<script>
+function band(s){return s>=66?['Strong','#3ddc84']:s>=55?['Good','#22d3ee']:s>=45?['Average','#f0c40b']:s>=37?['Weak','#f08a0b']:['Poor','#ff5c5c']}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function f(n){return Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})}
+var PN=['Financial health','Growth','Momentum','Ownership','Quality','Valuation'];
+var S=SC.split('\n').map(function(l){var a=l.split('|'),p={};PN.forEach(function(k,i){p[k]=+a[4+i]});return{sym:a[0],score:+a[1],conf:+a[2],pct:+a[3],p:p,flags:a[10]?a[10].split(';'):[]}});
+NOSC.forEach(function(s){S.push({sym:s,score:null,flags:[]})});
+S.sort(function(a,b){return (b.score==null?-1:b.score)-(a.score==null?-1:a.score)||(a.sym<b.sym?-1:1)});
+var filt='all',query='',cur=null;
+document.getElementById('stamp').textContent='Tapetide run 2 Dec 2026 | candles to '+LAST.slice(6)+'/'+LAST.slice(4,6)+'/'+LAST.slice(0,4)+' | '+S.length+' picks';
+function parse(sym){var c=CH[sym];if(!c)return null;if(c.bars)return c.bars;var d=c.d.split(',');
+  c.bars=c.r.split(';').map(function(r,i){var a=r.split(',').map(Number);return{d:d[i],o:a[0],h:a[1],l:a[2],c:a[3],v:a[4]}});return c.bars}
+function sma(c,n){return c.map(function(_,i){if(i<n-1)return null;var s=0;for(var k=i-n+1;k<=i;k++)s+=c[k];return s/n})}
+function vis(s){if(query&&s.sym.indexOf(query)<0)return false;
+  if(filt==='strong')return s.score!=null&&s.score>=55;if(filt==='flag')return s.flags.length>0;return true}
+function buildList(){var L=document.getElementById('list');L.textContent='';var t=el('table'),hr=el('tr');
+  ['Symbol','Score','Band'].forEach(function(h){hr.appendChild(el('th','',h))});t.appendChild(hr);
+  S.filter(vis).forEach(function(s){var r=el('tr'),b=s.score==null?['no score yet','#55556a']:band(s.score),pl=el('span','pill',s.score==null?'-':s.score);pl.style.background=b[1];
+    r.appendChild(el('td','',s.sym));var td=el('td');td.appendChild(pl);r.appendChild(td);r.appendChild(el('td','',b[0]+(s.flags.length?'  !':'')));
+    r.id='r-'+s.sym;if(s.sym===cur)r.className='sel';r.onclick=function(){show(s.sym)};t.appendChild(r)});
+  L.appendChild(t)}
+function buildFilters(){var fl=document.getElementById('fl');[['all','All'],['strong','Score 55+'],['flag','With flags']].forEach(function(x){var b=el('button',x[0]===filt?'on':'',x[1]);b.onclick=function(){filt=x[0];buildFilters();buildList()};fl.appendChild(b)})}
+function rebuildFilters(){document.getElementById('fl').textContent='';buildFilters()}
+function fiiPanel(sym){var box=el('div','fii'),v=(typeof FII!=='undefined')&&FII[sym];box.appendChild(el('div','m','FII holding trend (% of shares, quarter-end)'));
+  if(!v){box.appendChild(el('div','m','No FII data for this symbol.'));return box}
+  var t=el('table'),h=el('tr'),r=el('tr'),d=el('tr');FIIQ.forEach(function(q,i){h.appendChild(el('th','',q));r.appendChild(el('td','',v[i]==null?'-':v[i].toFixed(2)));
+    var c=(i>0&&v[i]!=null&&v[i-1]!=null)?v[i]-v[i-1]:null,td=el('td',c==null?'m':c>=0?'up':'dn',c==null?'':(c>=0?'+':'')+c.toFixed(2));d.appendChild(td)});
+  t.appendChild(h);t.appendChild(r);t.appendChild(d);box.appendChild(t);
+  var big=false;for(var i=1;i<v.length;i++){if(v[i]!=null&&v[i-1]!=null&&Math.abs(v[i]-v[i-1])>5)big=true}
+  if(big)box.appendChild(el('div','w','A single-quarter move above 5 points can be a filing reclassification, open offer or IPO effect: possible reclassification, not confirmed accumulation. Check a second source.'));
+  box.appendChild(el('div','m','Research data from public filings, not advice. Tapetide is not a SEBI-registered adviser.'));return box}
+function show(sym){cur=sym;document.querySelectorAll('#list tr.sel').forEach(function(x){x.classList.remove('sel')});var rr=document.getElementById('r-'+sym);if(rr){rr.classList.add('sel');rr.scrollIntoView({block:'nearest'})}
+  var s=S.filter(function(x){return x.sym===sym})[0],bars=parse(sym),M=document.getElementById('main');M.textContent='';
+  var top=el('div','top'),a=el('div');a.appendChild(el('div','m',(CH[sym]?CH[sym].n:sym)+'  ('+sym+')'));
+  if(s.score==null){var bg=el('div','big','No score yet');bg.style.color='#8a8a99';a.appendChild(bg);a.appendChild(el('div','m','Tapetide has not scored this listing yet (usually a very recent IPO).'))}
+  else{var b=band(s.score),bg2=el('div','big',s.score);bg2.style.color=b[1];a.appendChild(bg2);a.appendChild(el('div','',b[0]+' band | percentile '+s.pct+' of 4476 | confidence '+s.conf))}
+  top.appendChild(a);
+  if(bars){var last=bars[bars.length-1],prev=bars[bars.length-2]||last,chg=(last.c/prev.c-1)*100,pr=el('div');
+    pr.appendChild(el('div','m','Last close '+last.d.replace('-','/')));pr.appendChild(el('div','px',f(last.c)));
+    pr.appendChild(el('div',chg>=0?'up':'dn',(chg>=0?'+':'')+chg.toFixed(2)+'% on the day'));
+    pr.appendChild(el('div','m','Range '+f(Math.min.apply(null,bars.map(function(x){return x.l})))+' - '+f(Math.max.apply(null,bars.map(function(x){return x.h})))+' ('+bars.length+' sessions)'));top.appendChild(pr)}
+  if(s.score!=null){var pg=el('div','pil');PN.forEach(function(k){var v=s.p[k];pg.appendChild(el('div','m',k));var bar=el('div','bar'),i=el('i');i.style.width=v+'%';i.style.background=band(v*.7)[1];bar.appendChild(i);pg.appendChild(bar);pg.appendChild(el('div','',Math.round(v)))});top.appendChild(pg)}
+  M.appendChild(top);
+  if(s.flags.length){var fl=el('div');s.flags.forEach(function(x){fl.appendChild(el('span','flag',x))});M.appendChild(fl)}
+  M.appendChild(fiiPanel(sym));
+  if(!bars){M.appendChild(el('div','m','No candle data.'));return}
+  var cv=el('canvas'),info=el('div','m','');info.id='info';M.appendChild(cv);M.appendChild(info);
+  M.appendChild(el('div','m','Daily candles | orange = 50-day average (needs 50 sessions) | bars at the bottom = volume | hover a candle'));
+  draw(cv,bars,info)}
+function draw(cv,bars,info){
+  var W=Math.max(500,Math.min(1200,document.getElementById('main').clientWidth-40)),H=480,PH=380,r=window.devicePixelRatio||1;cv.width=W*r;cv.height=H*r;cv.style.width=W+'px';cv.style.height=H+'px';
+  var g=cv.getContext('2d');g.setTransform(r,0,0,r,0,0);var n=bars.length,RW=64,pw=W-RW,step=pw/n,bw=Math.max(1,step*.62),cl=bars.map(function(x){return x.c}),m50=sma(cl,50);
+  var vals=[];bars.forEach(function(x){vals.push(x.h,x.l)});m50.forEach(function(v){if(v!=null)vals.push(v)});
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad=(hi-lo)*.05||1;lo-=pad;hi+=pad;
+  function X(i){return step*(i+.5)}function Y(v){return PH-(v-lo)/(hi-lo)*(PH-8)}
+  var vmax=Math.max.apply(null,bars.map(function(x){return x.v}))||1;g.font='11px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='middle';
+  for(var k=0;k<=5;k++){var v=lo+(hi-lo)*k/5,y=Y(v);g.strokeStyle='#1f1f29';g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.fillStyle='#8a8a99';g.textAlign='left';g.fillText(f(v),pw+6,y)}
+  bars.forEach(function(x,i){var up=x.c>=x.o,col=up?'#3ddc84':'#ff5c5c';g.strokeStyle=col;g.fillStyle=col;
+    g.beginPath();g.moveTo(X(i),Y(x.h));g.lineTo(X(i),Y(x.l));g.stroke();var y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));g.fillRect(X(i)-bw/2,y1,bw,Math.max(1,y2-y1));
+    var vh=x.v/vmax*(H-PH-14);g.globalAlpha=.4;g.fillRect(X(i)-bw/2,H-vh,bw,vh);g.globalAlpha=1});
+  g.strokeStyle='#f08a0b';g.lineWidth=1.4;g.beginPath();var st=false;m50.forEach(function(v,i){if(v==null)return;if(!st){g.moveTo(X(i),Y(v));st=true}else g.lineTo(X(i),Y(v))});g.stroke();g.lineWidth=1;
+  var mo=-1;g.fillStyle='#8a8a99';g.textAlign='left';bars.forEach(function(x,i){var m=x.d.slice(0,2);if(m!==mo){mo=m;g.fillText(m+'/'+(CH[cur].y||'2026').slice(2),X(i),PH+10)}});
+  function line(x){return x.d+'   O '+f(x.o)+'  H '+f(x.h)+'  L '+f(x.l)+'  C '+f(x.c)+'   Vol '+f(x.v)+'k'}
+  cv.onmousemove=function(e){var rc=cv.getBoundingClientRect(),i=Math.floor((e.clientX-rc.left)/step);if(i<0||i>=n)return;info.textContent=line(bars[i])+(m50[i]!=null?'   50DMA '+f(m50[i]):'')};
+  info.textContent='Last candle '+line(bars[n-1])}
+document.getElementById('q').oninput=function(){query=this.value.trim().toUpperCase();buildList()};
+document.addEventListener('keydown',function(e){if(e.target.id==='q')return;if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;var v=S.filter(vis),i=v.findIndex(function(x){return x.sym===cur});i=Math.max(0,Math.min(v.length-1,i+(e.key==='ArrowDown'?1:-1)));if(v[i]){e.preventDefault();show(v[i].sym)}});
+window.addEventListener('resize',function(){if(cur)show(cur)});
+buildFilters();buildList();show(S[0].sym);
+</script></body></html>
