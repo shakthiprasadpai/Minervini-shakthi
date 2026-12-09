@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { CAP_WATCHLIST } from './capBuckets';
 import { NIFTY_100, parseSymbols, screenerUniverse } from './screenerUniverse';
 
 const full = () => [{ ticker: 'ZZZ', exchange: 'NSE' as const }];
@@ -12,12 +13,14 @@ test('parseSymbols: exchanges, defaults and blanks', () => {
   assert.deepEqual(parseSymbols('M&M'), [{ ticker: 'M&M', exchange: 'NSE' }]);
 });
 
-test('screenerUniverse: own list wins, then Nifty 100 by default, full market only when asked', () => {
+test('screenerUniverse: own list wins, then Nifty 100 plus cap watchlist by default, full market only when asked', () => {
   assert.deepEqual(screenerUniverse({ SCREENER_SYMBOLS: 'INFY' }, full), [{ ticker: 'INFY', exchange: 'NSE' }]);
   const dflt = screenerUniverse({ AUTO_UNIVERSE: 'true', REALTIME_MARKET_PROVIDER: '5paisa' }, full);
-  assert.equal(dflt.length, NIFTY_100.length);
+  const expected = new Set([...NIFTY_100, ...Object.values(CAP_WATCHLIST).flat()]).size;
+  assert.equal(dflt.length, expected);
+  assert.ok(dflt.some(x => x.ticker === 'NRBBEARING'));
   assert.equal(screenerUniverse({ SCREENER_FULL_MARKET: 'true', REALTIME_MARKET_PROVIDER: '5paisa' }, full)[0].ticker, 'ZZZ');
-  assert.equal(screenerUniverse({ SCREENER_FULL_MARKET: 'true' }, full).length, NIFTY_100.length);
+  assert.equal(screenerUniverse({ SCREENER_FULL_MARKET: 'true' }, full).length, expected);
 });
 
 test('NIFTY_100 has no duplicates and no blanks', () => {

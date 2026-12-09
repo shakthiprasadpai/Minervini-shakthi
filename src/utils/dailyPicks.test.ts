@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { MinerviniTradeSetup } from '../types';
-import { pickIntraday, pickSwing } from './dailyPicks';
+import { pickIntraday, pickIntradayByCap, pickSwing } from './dailyPicks';
 
 function bars(n: number, last: Partial<{ open: number; high: number; low: number; close: number; volume: number }> = {}) {
   const out = Array.from({ length: n }, (_, i) => ({
@@ -68,4 +68,12 @@ test('pickIntraday: needs a strong close on heavy volume near the 52-week high',
 test('pickIntraday: ranks the heavier-volume leader first', () => {
   const mk = (t: string, v: number) => stock({ ticker: t, priceHistory: bars(30, { open: 100, high: 104, low: 99.5, close: 103.5, volume: v }), currentPrice: 103.5 });
   assert.equal(pickIntraday([mk('A', 2_000_000), mk('B', 4_000_000)])!.ticker, 'B');
+});
+
+test('pickIntradayByCap: one best pick per bucket, null where nothing qualifies', () => {
+  const mk = (t: string, v: number) => stock({ ticker: t, priceHistory: bars(30, { open: 100, high: 104, low: 99.5, close: 103.5, volume: v }), currentPrice: 103.5 });
+  const rows = pickIntradayByCap([mk('TITAN', 2_000_000), mk('TI', 2_000_000), mk('MARINE', 4_000_000), mk('UNLISTED', 9_000_000)]);
+  assert.deepEqual(rows.map(r => [r.cap, r.plan?.ticker ?? null]), [
+    ['Large', 'TITAN'], ['Mid', null], ['Small', 'MARINE'], ['Micro', null], ['Nano', null]
+  ]);
 });

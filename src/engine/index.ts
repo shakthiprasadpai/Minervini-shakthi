@@ -14,4 +14,5 @@ export * from './risk/positionSizer';
 
 export * from './marketData/xtsProvider';
 export * from './marketData/fivePaisaProvider';
+export * from './marketData/eodProvider';
 export * from './minervini/setupBuilder';

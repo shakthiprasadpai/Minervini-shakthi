@@ -1,3 +1,5 @@
+import { CAP_WATCHLIST } from './capBuckets';
+
 export type Exchange = 'NSE' | 'BSE' | 'MCX';
 export interface UniverseItem { ticker: string; exchange: Exchange }
 
@@ -37,11 +39,12 @@ export function parseSymbols(raw: string | undefined): UniverseItem[] {
 
 /**
  * Which stocks the screener reads. A list in SCREENER_SYMBOLS wins; SCREENER_FULL_MARKET=true reads every
- * stock 5paisa lists (thousands of requests, so it takes a very long time); otherwise the Nifty 100.
+ * stock 5paisa lists (thousands of requests, so it takes a very long time); otherwise the Nifty 100
+ * plus the cap watchlist.
  */
 export function screenerUniverse(env: Record<string, string | undefined>, fullMarket: () => UniverseItem[]): UniverseItem[] {
   const configured = parseSymbols(env.SCREENER_SYMBOLS);
   if (configured.length) return configured;
   if ((env.SCREENER_FULL_MARKET || '').toLowerCase() === 'true' && (env.REALTIME_MARKET_PROVIDER || '').toLowerCase() === '5paisa') return fullMarket();
-  return NIFTY_100.map(ticker => ({ ticker, exchange: 'NSE' as const }));
+  return [...new Set([...NIFTY_100, ...Object.values(CAP_WATCHLIST).flat()])].map(ticker => ({ ticker, exchange: 'NSE' as const }));
 }

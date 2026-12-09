@@ -1,6 +1,8 @@
 import type { MinerviniTradeSetup } from '../types';
 import { calculateAtr } from '../engine/minervini/atrStop';
 import { setupStatus } from './dashboardMetrics';
+import { CAP_BUCKETS, CapBucket, capBucketOf } from '../config/capBuckets';
+import { NIFTY_100 } from '../config/screenerUniverse';
 
 export interface PickPlan {
   kind: 'SWING' | 'INTRADAY';
@@ -74,6 +76,17 @@ export function pickSwing(stocks: MinerviniTradeSetup[]): PickPlan | null {
  * Buy only above the day's high; stop is the tighter of that day's low and 0.8 x ATR; targets at 2R and 3R.
  */
 export function pickIntraday(stocks: MinerviniTradeSetup[]): PickPlan | null {
+  return rankIntraday(stocks)[0] ?? null;
+}
+
+/** The best intraday candidate in each cap bucket, under the same rules. A null plan means no trade there. */
+export function pickIntradayByCap(stocks: MinerviniTradeSetup[]): { cap: CapBucket; plan: PickPlan | null }[] {
+  const ranked = rankIntraday(stocks);
+  return CAP_BUCKETS.map(cap => ({ cap, plan: ranked.find(p => capBucketOf(p.ticker, NIFTY_100) === cap) ?? null }));
+}
+
+/** Every stock that passes the intraday rules, best first. */
+function rankIntraday(stocks: MinerviniTradeSetup[]): PickPlan[] {
   const scored = stocks.flatMap(s => {
     const h = s.priceHistory ?? [];
     if (h.length < 16 || s.trendScore < 7 || (s.rsRating ?? 0) < 70 || dailyTurnover(s) < MIN_TURNOVER) return [];
@@ -94,22 +107,20 @@ export function pickIntraday(stocks: MinerviniTradeSetup[]): PickPlan | null {
     const score = volRatio * 10 + (s.rsRating || 0) * 0.3 + closePos * 10 - offHigh * 0.5;
     return [{ s, last, change, volRatio, closePos, offHigh, entry, stop, risk, score }];
   });
-  if (!scored.length) return null;
   scored.sort((a, b) => b.score - a.score);
-  const { s, change, volRatio, offHigh, entry, stop, risk } = scored[0];
-  return {
+  return scored.map(({ s, change, volRatio, closePos, offHigh, entry, stop, risk }): PickPlan => ({
     kind: 'INTRADAY', ticker: s.ticker, name: s.name, exchange: s.exchange, price: s.currentPrice,
     entry: r2(entry), stop: r2(stop), target1: r2(entry + 2 * risk), target2: r2(entry + 3 * risk),
     riskPercent: r2((risk / entry) * 100), rewardRisk: 2,
     holdingPeriod: 'Same session only — close before 15:15, no overnight carry',
     reasons: [
       `Last session +${change.toFixed(1)}% on ${volRatio.toFixed(1)}x its average volume`,
-      `Closed in the top ${Math.max(1, Math.round((1 - scored[0].closePos) * 100))}% of the day's range`,
+      `Closed in the top ${Math.max(1, Math.round((1 - closePos) * 100))}% of the day's range`,
       `Relative strength ${s.rsRating}, ${offHigh.toFixed(1)}% under the 52-week high`
     ],
     warnings: [
       'Built from daily candles. Confirm with the live price: buy only above the entry, and close the trade before 15:15.',
       'Minervini is a swing method; treat this as a one-session momentum trade with a hard stop.'
     ]
-  };
+  }));
 }
