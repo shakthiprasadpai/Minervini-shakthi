@@ -28,3 +28,9 @@ test('NIFTY_100 has no duplicates and no blanks', () => {
   assert.ok(NIFTY_100.every(s => s.trim() === s && s.length > 0));
   assert.equal(NIFTY_100.length, 100);
 });
+
+test('screenerUniverse: stocks in FNO_LOT_SIZES are read too, bad JSON is ignored', () => {
+  const u = screenerUniverse({ FNO_LOT_SIZES: '{"ZZFNO":100}' }, full);
+  assert.ok(u.some(x => x.ticker === 'ZZFNO'));
+  assert.equal(screenerUniverse({ FNO_LOT_SIZES: 'nope' }, full).some(x => x.ticker === 'ZZFNO'), false);
+});

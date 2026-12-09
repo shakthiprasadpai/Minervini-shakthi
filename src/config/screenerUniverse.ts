@@ -21,6 +21,11 @@ export const NIFTY_100: string[] = [
   'SWIGGY', 'TATAPOWER', 'TORNTPHARM', 'TVSMOTOR', 'UNITDSPR', 'VBL', 'VEDL', 'ZYDUSLIFE', 'POLYCAB', 'SOLARINDS'
 ];
 
+/** Stocks named in FNO_LOT_SIZES, so the screener reads your F&O list too. */
+export function fnoTickers(env: Record<string, string | undefined>): string[] {
+  try { return Object.keys(JSON.parse(env.FNO_LOT_SIZES || '{}')); } catch { return []; }
+}
+
 /** "NSE:INFY, TCS" -> [{ INFY, NSE }, { TCS, NSE }]. Blank entries are dropped. */
 export function parseSymbols(raw: string | undefined): UniverseItem[] {
   return (raw || '')
@@ -46,5 +51,5 @@ export function screenerUniverse(env: Record<string, string | undefined>, fullMa
   const configured = parseSymbols(env.SCREENER_SYMBOLS);
   if (configured.length) return configured;
   if ((env.SCREENER_FULL_MARKET || '').toLowerCase() === 'true' && (env.REALTIME_MARKET_PROVIDER || '').toLowerCase() === '5paisa') return fullMarket();
-  return [...new Set([...NIFTY_100, ...Object.values(CAP_WATCHLIST).flat()])].map(ticker => ({ ticker, exchange: 'NSE' as const }));
+  return [...new Set([...NIFTY_100, ...Object.values(CAP_WATCHLIST).flat(), ...fnoTickers(env)])].map(ticker => ({ ticker, exchange: 'NSE' as const }));
 }

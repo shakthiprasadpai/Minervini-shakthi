@@ -8,3 +8,6 @@ coverage/
 !.env.example
 
 data/5paisa-token.json
+
+data/eod/
+screen-output/

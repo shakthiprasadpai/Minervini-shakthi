@@ -14,6 +14,7 @@ import { resolveVault, writeNote, renderTradePlan, renderDailySummary, renderBac
 import { startFivePaisaScripMaster, fivePaisaScripMaster } from './src/server/scripMasterScheduler';
 import { sendTelegramAlert, telegramAlertsConfigured, fetchTelegramChatIdHint } from './src/server/telegramAlertService';
 import { startDailyTelegramDigest } from './src/server/dailyTelegramDigest';
+import { startIntradayMonitor, getIntradaySnapshot } from './src/server/intradayMonitor';
 import { startFivePaisaLoginReminder } from './src/server/fivePaisaLoginReminder';
 
 async function startServer() {
@@ -119,6 +120,9 @@ async function startServer() {
   });
 
   startDailyTelegramDigest(runScreener);
+  startIntradayMonitor(realtimeFeed, runScreener);
+  // Today's intraday cash / F&O plan, sizes and live signal state for the dashboard panel.
+  app.get('/api/intraday/plan', (_req, res) => res.json(getIntradaySnapshot()));
 
   app.get('/api/market/realtime-status', (_req, res) => res.json({ provider: '5paisa', ...realtimeFeed.status() }));
   app.post('/api/market/scrip-master/refresh', async (_req, res) => { try { const count = await fivePaisaScripMaster.refresh(); res.json({ ok: true, count, ...fivePaisaScripMaster.status() }); } catch (e: any) { res.status(503).json({ error: 'SCRIP_MASTER_REFRESH_FAILED', message: e?.message || String(e) }); } });
