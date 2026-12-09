@@ -16,6 +16,7 @@ import { sendTelegramAlert, telegramAlertsConfigured, fetchTelegramChatIdHint } 
 import { startDailyTelegramDigest } from './src/server/dailyTelegramDigest';
 import { startIntradayMonitor, getIntradaySnapshot } from './src/server/intradayMonitor';
 import { startFivePaisaLoginReminder } from './src/server/fivePaisaLoginReminder';
+import { startFivePaisaAutoLogin } from './src/server/fivePaisaAutoLogin';
 
 async function startServer() {
   const app = express();
@@ -25,6 +26,8 @@ async function startServer() {
 
   const realtimeFeed = new RealtimeMarketFeedService();
   if ((process.env.REALTIME_MARKET_PROVIDER || '').toLowerCase() === '5paisa') await fivePaisaAuth.start();
+  // Optional unattended sign-in (FIVEPAISA_AUTO_LOGIN="true"); runs before the live feed starts.
+  await startFivePaisaAutoLogin(async () => { await realtimeFeed.stop(); await realtimeFeed.start(); });
   registerFivePaisaOAuth(app, async () => { await realtimeFeed.stop(); await realtimeFeed.start(); });
   if ((process.env.REALTIME_MARKET_PROVIDER || '').toLowerCase() === '5paisa') {
     await startFivePaisaScripMaster();
