@@ -59,6 +59,7 @@ export class RealtimeMarketFeedService {
   private feed: FivePaisaWebSocketPool | null = null;
   private clients = new Set<Response>();
   private latest = new Map<string, MarketTick>();
+  private tickListeners = new Set<(tick: MarketTick) => void>();
   private connected = false;
   private instrumentCount = 0;
   private histories = new Map<string, PricePoint[]>();
@@ -123,6 +124,7 @@ export class RealtimeMarketFeedService {
     }, tick => {
       this.connected = true;
       this.latest.set(tick.exchange + ':' + tick.symbol, tick);
+      for (const cb of this.tickListeners) { try { cb(tick); } catch (e) { console.error('Tick listener failed:', e); } }
       const key = tick.exchange + ':' + tick.symbol;
       let history = this.histories.get(key);
       let screenerResult: any = undefined;
@@ -157,6 +159,12 @@ export class RealtimeMarketFeedService {
     }, connected => { this.connected = connected; });
     await this.feed.start(instruments);
     return true;
+  }
+
+  /** Calls cb for every live tick. Returns a function that removes it. */
+  onTick(cb: (tick: MarketTick) => void): () => void {
+    this.tickListeners.add(cb);
+    return () => { this.tickListeners.delete(cb); };
   }
 
   stop() {

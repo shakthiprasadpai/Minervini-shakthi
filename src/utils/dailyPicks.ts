@@ -85,6 +85,12 @@ export function pickIntradayByCap(stocks: MinerviniTradeSetup[]): { cap: CapBuck
   return CAP_BUCKETS.map(cap => ({ cap, plan: ranked.find(p => capBucketOf(p.ticker, NIFTY_100) === cap) ?? null }));
 }
 
+/** The best `limit` intraday candidates among the given tickers only (for example your F&O stock list), best first. */
+export function pickIntradayFromList(stocks: MinerviniTradeSetup[], tickers: readonly string[], limit = 3): PickPlan[] {
+  const allowed = new Set(tickers);
+  return rankIntraday(stocks.filter(s => allowed.has(s.ticker))).slice(0, Math.max(0, limit));
+}
+
 /** Every stock that passes the intraday rules, best first. */
 function rankIntraday(stocks: MinerviniTradeSetup[]): PickPlan[] {
   const scored = stocks.flatMap(s => {

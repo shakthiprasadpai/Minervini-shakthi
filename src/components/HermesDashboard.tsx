@@ -3,6 +3,7 @@ import { Zap, Send, Calculator, LineChart, MessageCircle } from 'lucide-react';
 import type { MinerviniTradeSetup } from '../types';
 import { getTelegramStatus, sendTelegramAlert } from '../utils/telegramAlerts';
 import { MinerviniPicksPanel } from './MinerviniPicksPanel';
+import { IntradayCashPanel } from './IntradayCashPanel';
 import { McxTurnoverPanel } from './McxTurnoverPanel';
 
 interface ChatMessage {
@@ -315,6 +316,9 @@ export const HermesDashboard: React.FC<Props> = ({ stock, totalSetupsCount, onOp
 
       {/* Minervini picks — one per market-cap bucket */}
       <MinerviniPicksPanel currencySymbol={currencySymbol} />
+
+      {/* Intraday cash (MIS) and futures plan with live signals */}
+      <IntradayCashPanel currencySymbol={currencySymbol} />
 
       {/* MCX commodity turnover — context for the MCX pick above */}
       <McxTurnoverPanel />
