@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { MinerviniTradeSetup } from '../types';
-import { PickPlan, pickIntraday, pickSwing } from '../utils/dailyPicks';
+import { PickPlan, pickIntraday, pickIntradayByCap, pickSwing } from '../utils/dailyPicks';
 import { MANUAL_INTRADAY_PICK, MANUAL_PICKS_AS_OF, MANUAL_SWING_PICK } from '../utils/manualPicks';
 import { formatPickAlert, notifyIfNewPick, sendTelegramAlert } from '../utils/telegramAlerts';
 
@@ -89,6 +89,7 @@ function Plan({ title, hint, plan, empty, stock, onViewChart, telegramKind }: {
 export const DailyPicksCard: React.FC<Props> = ({ stocks, onViewChart }) => {
   const liveSwing = useMemo(() => pickSwing(stocks), [stocks]);
   const liveIntraday = useMemo(() => pickIntraday(stocks), [stocks]);
+  const byCap = useMemo(() => pickIntradayByCap(stocks), [stocks]);
   const find = (p: PickPlan | null) => (p ? stocks.find(s => s.ticker === p.ticker && s.exchange === p.exchange) : undefined);
 
   // Before the live screener has loaded any stocks, fall back to the last manual screen
@@ -138,6 +139,36 @@ export const DailyPicksCard: React.FC<Props> = ({ stocks, onViewChart }) => {
           empty="No stock closed strong on heavy volume near its high. Skip intraday trades until one does."
         />
       </div>
+      {!usingManual && (
+        <div className="mt-6 overflow-x-auto">
+          <h3 className="text-lg font-black text-white">Intraday by market cap</h3>
+          <table className="mt-3 w-full min-w-[560px] text-left text-sm tabular-nums">
+            <thead>
+              <tr className="text-xs text-slate-500">
+                {['Cap', 'Stock', 'Buy above', 'Stop', 'Target 1', 'Target 2'].map(h => <th key={h} className="pb-2 pr-3">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {byCap.map(({ cap, plan }) => (
+                <tr key={cap}>
+                  <td className="py-2 pr-3 text-slate-400">{cap}</td>
+                  {plan ? (
+                    <>
+                      <td className="py-2 pr-3 font-bold text-white">{plan.ticker}</td>
+                      <td className="py-2 pr-3">{rupee(plan.entry)}</td>
+                      <td className="py-2 pr-3 text-rose-300">{rupee(plan.stop)}</td>
+                      <td className="py-2 pr-3 text-emerald-300">{rupee(plan.target1)}</td>
+                      <td className="py-2 pr-3 text-emerald-300">{rupee(plan.target2)}</td>
+                    </>
+                  ) : (
+                    <td colSpan={5} className="py-2 text-slate-500">No trade: nothing passes the intraday rules.</td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <p className="mt-4 text-xs text-slate-600">Screen results for you to check yourself, not investment advice.</p>
     </section>
   );
